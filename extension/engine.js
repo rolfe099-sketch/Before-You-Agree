@@ -43,11 +43,17 @@ globalThis.Policy = (() => {
   const deadline = /\bcancel(?:lation)?\b.{0,65}\b(?:before|deadline|hours?|days?|weeks?)\b|\bsi opp\b.{0,55}\b(?:før|senest|innen)\b/iu
   const lastingRights = /(?:beholder|har fortsatt) (?:disse |alle )?rettighetene|rettighetene.{0,45}etter (?:slett|opphør)|(?:retain|keep)s? (?:all |the |these |your |full )?(?:(?:ownership|content|licen[cs]e) rights?\b|ownership\b|rights?, title and interest)/i
   const safeguard = /(?:technical|organizational|organisational|security) (?:and (?:organi[sz]ational|technical) )?(?:measures|safeguards)|(?:keep|keeping) (?:your |personal )?(?:data|information) (?:safe|secure)/i
+  // Keep ordinary billing matches; only disambiguate clearly non-payment uses.
+  const recurringBilling = /\b(?:plan|subscription|trial) rolls? over (?:every|each|automatically)|\bpayments? recur(?:s|ring)?\b/i
+  const otherBilling = /renew|subscription|refund|cancell?|free trial|recurring|forny|abonnement|angrerett|refusjon|prøveperiode|oppsig/i
+  const explicitChargePrice = /\bcharge[ds]?\s+(?:you\s+)?(?:\p{Sc}\s*\d|(?:USD|EUR|NOK|GBP|CAD|AUD|COP)\s*\d|\d+(?:[.,]\d+)?\s*(?:kr|USD|EUR|NOK|GBP|CAD|AUD|COP|dollars?|euros?)\b|(?:an?\s+)?(?:[\p{L}-]+\s+){0,3}fees?\b|(?:your|the|a)\s+(?:(?:credit|debit|payment)\s+)?card\b)/iu
+  const legalCharge = /\bcharged with\b.{0,55}\b(?:crimes?|offen[cs]es?|felon(?:y|ies)|misdemeanou?rs?)\b|\b(?:criminal|felony|criminal offence) charges?\b|\bcharged\b.{0,35}\b(?:prosecutors?|indictment)\b/i
+  const electricCharge = /\b(?:battery|batteries|charger|electric vehicle|power bank|electric(?:al)? charge)\b|\b(?:devices?|cells?)\b.{0,35}\b(?:charges? overnight|charged (?:automatically )?(?:every night|overnight)|hold(?:s)? an? electric charge)\b/i
   const extraPatterns = {
     ai:/\b(?:improv\w*|train\w*|develop\w*)\b.{0,60}\blanguage models?\b/i,
     sharing:[partnerUse, /\bthird part(?:y|ies)\b.{0,55}\b(?:data|information)\b.{0,65}\bshare it\b|\bshare your payment credentials?\b|dele personopplysningene dine med/i],
     retention:[backupPeriod,noStorage], rights:lastingRights, security:safeguard,
-    billing:[deadline, /\b(?:plan|subscription|trial) rolls? over (?:every|each|automatically)|\bpayments? recur(?:s|ring)?\b/i]
+    billing:[deadline, recurringBilling]
   }
   for (const topic of topics) {
     const extra = extraPatterns[topic.id]
@@ -65,7 +71,9 @@ globalThis.Policy = (() => {
       case 'disputes':
         return !/(?:representatives?|data protection laws?).{0,80}jurisdictions?/i.test(line) || /court|dispute|arbitrat/i.test(line)
       case 'billing':
-        return !/\b(?:battery|batteries|charger|electric vehicle)\b/i.test(line) || /fee|cost|pay|subscription|refund/i.test(line)
+        if (!/\bcharge[ds]?\b/i.test(line)) return !electricCharge.test(line) || /fee|cost|pay|subscription|refund/i.test(line)
+        if (!electricCharge.test(line) && !legalCharge.test(line)) return true
+        return explicitChargePrice.test(line) || otherBilling.test(line) || deadline.test(line) || recurringBilling.test(line)
       case 'location':
         return !/\b(?:store|office|shop|branch|retail) (?:\w+ ){0,4}locations?\b/i.test(line) || /gps|your location/i.test(line)
       case 'sharing':
