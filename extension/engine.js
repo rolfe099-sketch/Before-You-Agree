@@ -81,12 +81,21 @@ globalThis.Policy = (() => {
       .map(s => s.trim().replace(/\s+/g, ' ')).filter(Boolean)
   }
 
+  // Improving a language model does not establish a training method or consent.
+  // Use a neutral title and prompt unless the quoted wording mentions training.
+  const modelImprovement = /\b(?:improv\w*|develop\w*)\b.{0,60}\blanguage models?\b/i
+  function neutralAI(item, quotes) {
+    if (item.id!=='ai' || !quotes.length ||
+        !quotes.every(q=>modelImprovement.test(q) && !/\btrain|\btrene|modelltrening/i.test(q))) return item
+    return {...item,name:byaText('aiTopic'),help:byaText('checkModelImprovement')}
+  }
+
   function find(text, priorities = []) {
     const lines = clauses(text)
-    return topics.map(topic => ({
-      ...topic, pinned: priorities.includes(topic.id),
-      quotes: lines.filter(line => matchesTopic(topic,line))
-    })).filter(t => t.quotes.length).sort((a, b) => Number(b.pinned) - Number(a.pinned))
+    return topics.map(topic => {
+      const quotes = lines.filter(line => matchesTopic(topic,line))
+      return {...neutralAI(topic,quotes), pinned: priorities.includes(topic.id), quotes}
+    }).filter(t => t.quotes.length).sort((a, b) => Number(b.pinned) - Number(a.pinned))
   }
 
   // Count duplicates. A move does not count as a textual change.
@@ -410,7 +419,10 @@ globalThis.Policy = (() => {
       result.push({id:t.id, name:t.name, summary:takeaway(t,quote), quote, help:t.help,position:positions.get(quote)})
     }
     result.sort((a,b)=>pinned(b.id)-pinned(a.id))
-    return result.slice(0,limit).map(item=>PlainLanguage.present(withContext(item,lines,offsets)))
+    return result.slice(0,limit).map(item=>{
+      const linked = withContext(item,lines,offsets)
+      return PlainLanguage.present(neutralAI(linked,[linked.quote]))
+    })
   }
 
   // Keep visitor examples attached to their heading. A provider's separate

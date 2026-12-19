@@ -413,6 +413,12 @@
   "aiTraining": {
     "message": "KI-trening"
   },
+  "aiTopic": {
+    "message": "KI"
+  },
+  "checkModelImprovement": {
+    "message": "Sjekk hvilket innhold dette gjelder, og eventuelle begrensninger. Se etter en egen forklaring på hvordan modellene forbedres, og hvilke valg du har."
+  },
   "canTheyUseYourWorkTo": {
     "message": "Kan de bruke arbeidet ditt til å trene modeller? Se etter reservasjonsmuligheter og grenser for privat innhold."
   },
