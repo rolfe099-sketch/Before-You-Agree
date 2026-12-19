@@ -103,6 +103,27 @@ test('preserve a starred billing classification in Policy Memory price changes',
   assert.match(Policy.changeSummary(result),/Amount changed from \$9\.99 to \$12\.99/)
 })
 
+test('hardware can carry a real fee or cancellation right',()=>{
+  const from='You will be charged a 3% processing fee for replacement batteries.'
+  const to=from.replace('3%', '5%')
+  for (const line of [
+    from, 'Your card will be charged for the cost of a replacement battery.',
+    'You may cancel your power bank rental at any time.',
+    'You can cancel your electric vehicle rental online.',
+    'Your credit card will be charged for a replacement charger.'
+  ]) assert.ok(Policy.highlights(line).some(h=>h.id==='billing'),line)
+  for (const line of [
+    'The battery is charged to 3% of its capacity.',
+    'You can charge the battery to 80% overnight.',
+    'Your charger has a card slot and the battery is charged overnight.'
+  ]) assert.ok(!Policy.find(line).some(t=>t.id==='billing'),line)
+  const group=Policy.diff(from,to,['billing']).groups[0]
+  assert.equal(group.id,'billing')
+  assert.equal(group.pinned,true)
+  assert.deepEqual(group.before,[from])
+  assert.deepEqual(group.after,[to])
+})
+
 test('recognize fee amounts separated from the charge verb by fee wording',()=>{
   for(const text of [
     "We charge a processing fee of $10.",

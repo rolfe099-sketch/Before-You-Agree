@@ -15,11 +15,11 @@ English and Bokmål inputs, English interface. These are correlated, developer-a
 | two changes | 18 | 18 |
 | price | 12 | 12 |
 | plain wording | 10 | 10 |
-| billing wording | 20 | 20 |
+| billing wording | 23 | 23 |
 | Bokmål | 15 | 15 |
-| unrelated | 24 | 24 |
+| unrelated | 26 | 26 |
 | cookies | 10 | 10 |
-| **Total** | **277** | **277** |
+| **Total** | **282** | **282** |
 
 ## Known failures
 

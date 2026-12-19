@@ -78,7 +78,10 @@ for (const text of [
   'We charge a monthly fee.',
   'We may charge you for additional storage.',
   'We charge 49 kr per month.',
-  'We charge $20 per replacement battery.'
+  'We charge $20 per replacement battery.',
+  'You will be charged a 3% processing fee for replacement batteries.',
+  'Your card will be charged for the cost of a replacement battery.',
+  'You may cancel your power bank rental at any time.'
 ]) add('billing wording',text,text,{topic:'billing',contains:[text]})
 
 for (const [topic,examples] of Object.entries({
@@ -95,6 +98,8 @@ for (const text of [
   'You may keep the printed manual.','Our office is open on Sundays.','The tool uses the MIT licence.',
   'The battery needs a charge.','The device charges overnight.','The cells hold an electric charge.','Our shop has a new location.','Delete the empty rows in the table.',
   'Your device will be charged automatically every night.',
+  'The battery is charged to 3% of its capacity.',
+  'You can charge the battery to 80% overnight.',
   'You will not be charged unless prosecutors file a complaint.',
   'Our new font supports Nordic characters.','We model the price of wheat.','You may use the word partner.',
   'Terms and conditions.','This plan includes a desk.','We thank all participants.',

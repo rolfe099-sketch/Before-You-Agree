@@ -46,6 +46,11 @@ globalThis.Policy = (() => {
   // Keep ordinary billing matches; only disambiguate clearly non-payment uses.
   const recurringBilling = /\b(?:plan|subscription|trial) rolls? over (?:every|each|automatically)|\bpayments? recur(?:s|ring)?\b/i
   const otherBilling = /renew|subscription|refund|cancell?|free trial|recurring|forny|abonnement|angrerett|refusjon|prøveperiode|oppsig/i
+  // A percentage needs a fee noun. A battery's state of charge is also
+  // expressed as a percentage, and a card can be mentioned separately.
+  const percentageFee = /\bcharge[ds]?\s+(?:you\s+)?(?:an?\s+)?\d+(?:[.,]\d+)?\s*%\s+(?:[\p{L}-]+\s+){0,3}fees?\b/iu
+  const billedCard = /\bcard\s+(?:(?:will|may|can)\s+be|is|was|has been)\s+charged\b/i
+  const billedCost = /\bcharge[ds]?\s+(?:you\s+)?(?:for\s+)?the cost of\b/i
   const explicitChargePrice = /\bcharge[ds]?\s+(?:you\s+)?(?:\p{Sc}\s*\d|(?:USD|EUR|NOK|GBP|CAD|AUD|COP)\s*\d|\d+(?:[.,]\d+)?\s*(?:kr|USD|EUR|NOK|GBP|CAD|AUD|COP|dollars?|euros?)\b|(?:an?\s+)?(?:[\p{L}-]+\s+){0,3}fees?\b|(?:your|the|a)\s+(?:(?:credit|debit|payment)\s+)?card\b)/iu
   const legalCharge = /\bcharged with\b.{0,55}\b(?:crimes?|offen[cs]es?|felon(?:y|ies)|misdemeanou?rs?)\b|\b(?:criminal|felony|criminal offence) charges?\b|\bcharged\b.{0,35}\b(?:prosecutors?|indictment)\b/i
   const electricCharge = /\b(?:battery|batteries|charger|electric vehicle|power bank|electric(?:al)? charge)\b|\b(?:devices?|cells?)\b.{0,35}\b(?:charges? overnight|charged (?:automatically )?(?:every night|overnight)|hold(?:s)? an? electric charge)\b/i
@@ -71,9 +76,11 @@ globalThis.Policy = (() => {
       case 'disputes':
         return !/(?:representatives?|data protection laws?).{0,80}jurisdictions?/i.test(line) || /court|dispute|arbitrat/i.test(line)
       case 'billing':
-        if (!/\bcharge[ds]?\b/i.test(line)) return !electricCharge.test(line) || /fee|cost|pay|subscription|refund/i.test(line)
+        // A clear subscription or cancellation cue stands on its own, even
+        // when the rented product happens to be electrical.
+        if (otherBilling.test(line) || deadline.test(line) || recurringBilling.test(line)) return true
         if (!electricCharge.test(line) && !legalCharge.test(line)) return true
-        return explicitChargePrice.test(line) || otherBilling.test(line) || deadline.test(line) || recurringBilling.test(line)
+        return explicitChargePrice.test(line) || percentageFee.test(line) || billedCard.test(line) || billedCost.test(line)
       case 'location':
         return !/\b(?:store|office|shop|branch|retail) (?:\w+ ){0,4}locations?\b/i.test(line) || /gps|your location/i.test(line)
       case 'sharing':
