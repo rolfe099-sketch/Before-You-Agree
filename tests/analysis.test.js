@@ -77,3 +77,77 @@ test('a withdrawn product is not a right to withdraw consent',()=>{
   assert.equal(Policy.find('A paid tier existed and was withdrawn.').length,0)
   assert.ok(Policy.find('You can withdraw consent at any time.').some(t=>t.id==='choices'))
 })
+
+test('preserve ordinary payment wording without confusing electrical or legal charges',()=>{
+  for(const text of [
+    'We will charge you $9.99 per month.',
+    'Your card will be charged automatically every month.',
+    'We charge a 3% processing fee.',
+    'Additional charges may apply for international calls.',
+    'You will not be charged unless you upgrade.',
+    'We charge a monthly fee.',
+    'We may charge you for additional storage.',
+    'We charge 49 kr per month.',
+    'We charge $20 per replacement battery.',
+  ]) {
+    const billing=Policy.highlights(text).find(item=>item.id==='billing')
+    assert.equal(billing?.quote,text,'Missing billing classification: '+text)
+  }
+  for(const text of [
+    'The battery needs a charge.',
+    'Your device will be charged automatically every night.',
+    'Your battery will not be charged unless you plug it in.',
+    'You will not be charged unless prosecutors file a complaint.',
+  ]) assert.ok(!Policy.find(text).some(item=>item.id==='billing'),text)
+})
+
+test('preserve a starred billing classification in Policy Memory price changes',()=>{
+  const from='We will charge you $9.99 per month.'
+  const to='We will charge you $12.99 per month.'
+  const result=Policy.diff(from,to,['billing']).groups[0]
+  assert.equal(result.id,'billing')
+  assert.equal(result.pinned,true)
+  assert.deepEqual(result.before,[from])
+  assert.deepEqual(result.after,[to])
+  assert.match(Policy.changeSummary(result),/Amount changed from \$9\.99 to \$12\.99/)
+})
+
+test('hardware can carry a real fee or cancellation right',()=>{
+  const from='You will be charged a 3% processing fee for replacement batteries.'
+  const to=from.replace('3%', '5%')
+  for (const line of [
+    from, 'Your card will be charged for the cost of a replacement battery.',
+    'You may cancel your power bank rental at any time.',
+    'You can cancel your electric vehicle rental online.',
+    'Your credit card will be charged for a replacement charger.'
+  ]) assert.ok(Policy.highlights(line).some(h=>h.id==='billing'),line)
+  for (const line of [
+    'The battery is charged to 3% of its capacity.',
+    'You can charge the battery to 80% overnight.',
+    'Your charger has a card slot and the battery is charged overnight.'
+  ]) assert.ok(!Policy.find(line).some(t=>t.id==='billing'),line)
+  const group=Policy.diff(from,to,['billing']).groups[0]
+  assert.equal(group.id,'billing')
+  assert.equal(group.pinned,true)
+  assert.deepEqual(group.before,[from])
+  assert.deepEqual(group.after,[to])
+})
+
+test('recognize fee amounts separated from the charge verb by fee wording',()=>{
+  for(const text of [
+    "We charge a processing fee of $10.",
+    "You will be charged a monthly fee of $15.",
+    "We charge you an annual service fee of USD 25.",
+    "We charge a fee of 15 euros.",
+    "Users are charged a one-time setup fee of €8."
+  ]) {
+    assert.equal(Policy.highlights(text).find(item=>item.id==='billing')?.quote,text,text)
+  }
+  for(const text of [
+    "Your battery will be charged automatically every month.",
+    "The cells hold an electric charge.",
+    "You were charged with a crime and paid a fee of $10.",
+    "The device charges overnight. A setup fee of $10 applies.",
+    "The battery can be charged with a power bank."
+  ]) assert.ok(!Policy.find(text).some(item=>item.id==='billing'),text)
+})
