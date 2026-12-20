@@ -39,9 +39,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - run: python scripts/build.py
       - name: Exercise a temporary add-on in a disposable Firefox profile
         run: python tests/browser.py firefox
+      - name: Compare a saved policy after a temporary Firefox upgrade
+        run: python tests/firefox_upgrade.py
 
   contribution:
     if: github.event_name == 'pull_request'

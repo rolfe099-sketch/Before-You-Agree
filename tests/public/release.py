@@ -33,7 +33,8 @@ PROBE = """async ({url,quote})=>{
 async def run(tmp, names, locale):
     with (ROOT/'tests/public/pages.tsv').open(encoding='utf8') as stream:
         rows = {r['service']:r['url'] for r in csv.DictReader(stream,delimiter='\t') if r['service'] in SERVICES}
-    rows.update(Condelica='https://condelica.no/', AliExpressHome='https://www.aliexpress.com/')
+    rows.update(Condelica='https://condelica.no/', CondelicaHome='https://www.condelica.no/home',
+                CondelicaShop='https://condelica.no/products/650', AliExpressHome='https://www.aliexpress.com/')
     if names:
         if set(names)-rows.keys():
             raise ValueError('Unknown service')
@@ -66,7 +67,7 @@ async def run(tmp, names, locale):
                         return {'status':str(response.status if response else 'empty')}
                     await page.wait_for_timeout(3500)
                     expected={urlsplit(url).hostname}
-                    if name=='Condelica':
+                    if name.startswith('Condelica'):
                         expected.add('www.condelica.no')
                     if urlsplit(page.url).scheme!='https' or urlsplit(page.url).hostname not in expected:
                         return {'status':'redirect'}
@@ -76,7 +77,7 @@ async def run(tmp, names, locale):
                         visible=await page.locator('body').inner_text(timeout=5000)
                         result['visible']=quote in re.sub(r'\s+',' ',visible)
                     purpose=result.pop('purpose',None)
-                    if name=='Condelica':
+                    if name.startswith('Condelica'):
                         result['analytics']=bool(re.search(r'analy|traffic|trafikk',purpose or '',re.I))
                     return result
                 except (BrowserTimeout,asyncio.TimeoutError):

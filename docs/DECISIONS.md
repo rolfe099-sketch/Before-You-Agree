@@ -2,6 +2,10 @@
 
 ## 2026-12-20 · Release candidate checks
 
+**Follow-up.** All six proposed excerpts matched their public source text across the English-language runs. The Microsoft, FINN and Discord retries reached the first three highlights. Spotify’s excerpt was present deeper in the extracted policy. Automated checks cannot establish independent review. The Condelica home and shop URLs also returned HTTP 403. The fictional consent and modal regressions passed, and the live flow remains unverified.
+
+Firefox 162.0.1 retained setup state when updating from the signed 0.6.0 baseline to an instrumented temporary candidate. A separate upgrade between temporary builds preserved the saved 30-day policy and compared it with 365 days. See [test scope](TESTING.md#upgrade-checks). Normalize line endings for packaged text to keep Windows builds identical to source archive builds.
+
 Preserve the original commit from #15 in #16 and regenerate both conflicting reports. Keep unreviewed findings disabled. Chromium and Firefox fixture checks passed. The Chromium harness now waits for the reader tab to open. An offline Chromium restart with an unpacked build from the v0.6.0 tag preserved a saved policy, priorities and access state. Run `python tests/upgrade.py` to repeat. Signed Firefox upgrades remain unverified.
 
 The read-only Chromium spot check (`python tests/public/release.py --live`) saw the AliExpress banner and privacy document. Vipps yielded one highlight and Telenor none. Condelica returned HTTP 403. After an en-US retry, Netflix and Dropbox included the target wording in the first three highlights. Spotify contained its target deeper in the source. Microsoft, FINN and Discord timed out on both runs. Live extraction does not establish independent approval or confirm the signup flow.

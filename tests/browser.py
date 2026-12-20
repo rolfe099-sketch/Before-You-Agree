@@ -1,4 +1,5 @@
 """Optional local integration test using isolated, disposable browser profiles."""
+from contextlib import contextmanager
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 import argparse
@@ -126,8 +127,9 @@ def chrome(tmp, source):
         browser.close()
 
 
-def firefox(tmp, source):
-    # Marionette's local temporary add-on installer, on an isolated profile only.
+@contextmanager
+def firefox_session(tmp):
+    # Marionette, on an isolated profile only.
     exe = os.getenv('FIREFOX_BIN') or shutil.which('firefox') or r'C:\Program Files\Mozilla Firefox\firefox.exe'
     profile = tmp / 'profile'
     profile.mkdir()
@@ -135,7 +137,6 @@ def firefox(tmp, source):
         s.bind(('127.0.0.1', 0))
         port = s.getsockname()[1]
     (profile / 'user.js').write_text(f'user_pref("marionette.port", {port});\n')
-    addon = shutil.make_archive(str(tmp / 'check'), 'zip', source)
     proc = subprocess.Popen([exe, '-headless', '-no-remote', '-profile', str(profile), '-marionette'],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
@@ -170,18 +171,26 @@ def firefox(tmp, source):
             read()
             session = command(1, 'WebDriver:NewSession', {'capabilities': {}})
             print(session['capabilities']['browserVersion'], flush=True)
-            print(command(2, 'Addon:Install', {'path': addon, 'temporary': True}), flush=True)
-            for _ in range(260):
-                if not results.empty():
-                    break
-                time.sleep(.2)
-            command(3, 'Marionette:Quit', {'flags': ['eForceQuit']})
+            try:
+                yield command
+            finally:
+                command(9999, 'Marionette:Quit', {'flags': ['eForceQuit']})
     finally:
         try:
             proc.wait(timeout=20)
         except subprocess.TimeoutExpired:
             proc.terminate()
             proc.wait(timeout=5)
+
+
+def firefox(tmp, source):
+    addon = shutil.make_archive(str(tmp / 'check'), 'zip', source)
+    with firefox_session(tmp) as command:
+        print(command(2, 'Addon:Install', {'path': addon, 'temporary': True}), flush=True)
+        for _ in range(260):
+            if not results.empty():
+                break
+            time.sleep(.2)
 
 
 if __name__ == '__main__':

@@ -1,6 +1,8 @@
 """Check a real 0.6.0 saved copy across an unpacked Chromium profile restart."""
 from pathlib import Path
+import json
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
@@ -18,9 +20,9 @@ def run():
                         'extension','scripts/build.py','LICENSE'],cwd=ROOT,check=True)
         with ZipFile(archive) as z:
             z.extractall(base)
-        import sys
         subprocess.run([sys.executable,'scripts/build.py'],cwd=base,check=True)
-        for build,version in [(base,'0.6.0'),(ROOT,'0.7.0')]:
+        current = json.loads((ROOT/'extension/manifest.json').read_text())['version']
+        for build,version in [(base,'0.6.0'),(ROOT,current)]:
             with ZipFile(build/f'build/before-you-agree-{version}-chrome.zip') as z:
                 z.extractall(source)
             ctx=pw.chromium.launch_persistent_context(base/'profile',headless=True,channel='chromium',

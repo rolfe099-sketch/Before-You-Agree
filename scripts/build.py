@@ -36,6 +36,10 @@ for browser in ('chrome', 'firefox'):
     package = OUT / f"before-you-agree-{manifest['version']}-{browser}.zip"
     with ZipFile(package, 'w') as archive:
         for name, data in sorted(entries.items()):
+            # A Windows working copy can have CRLF even when the source
+            # archive has LF. Never transform fonts or other binary assets.
+            if name.endswith(('.html', '.css', '.js', '.json', '.txt', '.svg')):
+                data = data.replace(b'\r\n', b'\n')
             path = OUT / browser / name
             path.parent.mkdir(exist_ok=True, parents=True)
             path.write_bytes(data)

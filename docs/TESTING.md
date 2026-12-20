@@ -65,6 +65,14 @@ python tests/browser.py firefox
 
 The [integration harness](../tests/browser.py) copies a build into a temporary directory, adds loopback permission, a test-only script to the welcome page and an isolated handle to the closed shadow root, and relies on the production install listener to open that page and start [checks](../tests/browser-check.js) in a disposable profile. It uses Playwright for Chrome for Testing and local Marionette for Firefox. It exercises popup and reader pages inside a test frame against invented content served on localhost. Both targets use the dashboard to register scripts for the pre-authorized loopback host, load a delayed dialog and switch to a cookie banner. Firefox invokes the on-demand entry point in the isolated world. Chrome clicks the actual card, checks the form at 375px, opens the reader, saves the bundle and captures screenshots. The server rejects unexpected subresource requests and credentials on linked reviews. No test host access or startup code is included in the distributed ZIPs.
 
+## Upgrade checks
+
+Build with `python scripts/build.py` first. Both tests need the Git tag `v0.6.0` and temporary profiles. Neither uses a personal profile.
+
+- Run `python tests/upgrade.py` with Playwright and Chromium. It saves a synthetic agreement in the old version, restarts with the new unpacked build, verifies preferences and website access, then compares a new version.
+- Run `python tests/firefox_upgrade.py` with Firefox. It adds a local test page and an install listener to temporary packages. The old reader saves the fictional 30-day policy. The updated reader must find it and display a 365-day change. The test also checks the previous version, setup flag and absence of website grants.
+- For a separate signed-baseline test, save [Mozilla’s public 0.6.0 XPI](https://addons.mozilla.org/firefox/downloads/file/5422841/before_you_agree_eriksen_labs-0.6.0.xpi) as `build/amo-0.6.0.xpi`. Run `python tests/firefox_upgrade.py --signed`. The script verifies the checksum before installing. It checks the update event and setup state with the signed baseline and a temporary candidate. This run does not seed a policy on the signed build. It cannot confirm store delivery or a signed-to-signed update.
+
 ## Contribution checks
 
 The Checks workflow validates message catalogs, syntax, unit tests, packaged permissions and repeatable builds. Pull requests also get a file and permission summary plus separate Chrome screenshots for base and proposed code. These are prompts for human review. Treat artifacts from a fork as untrusted. Do not install fork builds in a real profile. Workflows run with read-only repository permissions and no deployment secrets.
@@ -80,6 +88,8 @@ The separate manual review smoke check used the public [Eriksen Labs terms](http
 Still unverified in this harness are native site-access permission dialogs and the live optional permission grant flow, live-site coverage, Firefox restart persistence, download behavior, store installation, mobile use and accessibility with assistive technology. No privacy or accuracy certification is implied.
 
 ## Public policy pages
+
+For a release spot check, run `python -X utf8 tests/public/release.py --live` in a disposable Chromium session. To select English and retry specific services, use `--live --locale en-US FINN Discord Microsoft`. The runner visits public URLs with a temporary grant for the named hosts. It prints extraction status, topic IDs, literal excerpt matches and banner signals. It does not click consent controls or retain page text. Check the source yourself before promoting any finding.
 
 The [first study](PUBLIC-POLICIES.md) tested the Chromium scanner on public pages. Live visits are optional and excluded from CI. Read [the URL list](../tests/public/pages.tsv) first. Each website and its embedded services can see ordinary browser requests, including your IP address. Use only public documents you are allowed to test.
 
