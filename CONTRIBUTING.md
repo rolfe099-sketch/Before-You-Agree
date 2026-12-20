@@ -1,5 +1,7 @@
 # Contributing
 
+**No code required.** [Choose a service](https://rolfe099-sketch.github.io/Before-You-Agree/), follow its public source and preview your contribution before posting to GitHub. For coverage only, include at most 25 words of public policy text per finding. [The review guide](community/README.md) covers source checks, privacy, pull requests and optional credit. Use fictional examples for bug reports.
+
 [Translate in your browser](TRANSLATING.md) · [Issue forms](https://github.com/rolfe099-sketch/Before-You-Agree/issues/new/choose) · [Code of conduct](CODE_OF_CONDUCT.md) · [Contributor credit](CONTRIBUTORS.md)
 
 Good first contributions include a short fictional banner that breaks detection, a Norwegian phrase we miss or a clearer explanation for a confusing clause.

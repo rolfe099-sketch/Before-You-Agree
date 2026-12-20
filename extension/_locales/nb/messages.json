@@ -225,7 +225,7 @@
     "message": "Sjekker tillatelser …"
   },
   "setupStatusAndTopicPreferencesAre": {
-    "message": "Oppsett og emnevalg lagres også her."
+    "message": "Oppsett, emnevalg, fellesskapsvarsler og valgfritt land lagres her. Endre dem i Innstillinger."
   },
   "couldNotCheckPermissionsCheckThe": {
     "message": "Kunne ikke sjekke tillatelser. Sjekk utvidelsen i nettleserinnstillingene."
@@ -412,6 +412,12 @@
   },
   "aiTraining": {
     "message": "KI-trening"
+  },
+  "aiTopic": {
+    "message": "KI"
+  },
+  "checkModelImprovement": {
+    "message": "Sjekk hvilket innhold dette gjelder, og eventuelle begrensninger. Se etter en egen forklaring på hvordan modellene forbedres, og hvilke valg du har."
   },
   "canTheyUseYourWorkTo": {
     "message": "Kan de bruke arbeidet ditt til å trene modeller? Se etter reservasjonsmuligheter og grenser for privat innhold."
@@ -1040,6 +1046,15 @@
   "termsApply": {
     "message": "$1 følger $2."
   },
+  "emailRemoval": {
+    "message": "Denne teksten er fjernet. Sjekk om e-posten forklarer hva som erstatter den, eller om beskyttelsen fortsatt gjelder."
+  },
+  "emailPrevious": {
+    "message": "E-posten inneholder den gamle ordlyden. Sjekk hva som er endret i den nye versjonen."
+  },
+  "emailPartial": {
+    "message": "Bare deler av den nye teksten står ordrett i e-posten. Sjekk de øvrige endringene."
+  },
   "emailMissing": {
     "message": "Ingen tilsvarende nøkkelord i e-posten for $1."
   },
@@ -1304,6 +1319,96 @@
   "linkedDetail": {
     "message": "Tilhørende ordlyd"
   },
+  "cookieOptionalYes": {
+    "message": "Tillater valgfrie informasjonskapsler til disse formålene."
+  },
+  "cookieOptionalNo": {
+    "message": "Avviser valgfrie informasjonskapsler til disse formålene."
+  },
+  "cookieNecessaryGuide": {
+    "message": "Det mest begrensede valget. Sjekk hva som regnes som nødvendig."
+  },
+  "cookieSelectedGuide": {
+    "message": "Sjekk hvilke kategorier som allerede er valgt."
+  },
+  "cookieAllGuide": {
+    "message": "Omfatter alle oppførte kategorier. Se etter valgfrie formål."
+  },
+  "cookieConsentGuide": {
+    "message": "Gir samtykke. Sjekk hvilke formål som omfattes."
+  },
+  "cookieDeclineGuide": {
+    "message": "Avviser samtykke. Sjekk hvilke formål som fortsatt gjelder."
+  },
+  "cookieServiceAds": {
+    "message": "Nettstedet og tredjeparter bruker informasjonskapsler til drift, sikkerhet, forbedringer, måling og målrettede annonser her og andre steder."
+  },
+  "cookieBrowsingAds": {
+    "message": "Nettstedet og tredjeparter samler inn nettleseraktivitet for analyse, tilpassede tjenester og personlige annonser."
+  },
+  "cookieMessages": {
+    "message": "Informasjonskapsler husker innstillinger, måler trafikk og sporer aktiviteten din for å forbedre tjenester og tilpasse meldinger."
+  },
+  "cookieOffsiteAds": {
+    "message": "Informasjonskapsler bidrar til å forbedre nettstedet og lar det og tredjeparter tilpasse innhold og annonser her og andre steder."
+  },
+  "cookieSocialAds": {
+    "message": "Nettstedet og partnerne samler inn informasjon for å tilpasse innhold og annonser, måle trafikk og tilby sosiale funksjoner."
+  },
+  "cookieUsage": {
+    "message": "Nettstedet bruker egne og tredjeparters informasjonskapsler for å forbedre opplevelsen og kartlegge bruk og interesser."
+  },
+  "cookiePartners": {
+    "message": "Nettstedet og $1 partnere lagrer eller leser enhetsdata som unike ID-er. Personlige annonser står på listen."
+  },
+  "cookieFrame": {
+    "message": "Innstillingene for informasjonskapsler er i en egen ramme. Jeg kan ikke lese valgene der. Se etter valgfrie formål og en knapp for å avvise."
+  },
+  "agreementRequired": {
+    "message": "For å fortsette må du bekrefte at du har lest og godtar både vilkårene og personvernerklæringen."
+  },
+  "agreementConfirm": {
+    "message": "Du blir bedt om å bekrefte at du har lest og godtar både vilkårene og personvernerklæringen."
+  },
+  "policyCheck": {
+    "message": "Ingen tydelige funn. Sjekk hva opplysninger brukes til, hvor lenge de lagres og hvordan du trekker tilbake samtykke."
+  },
+  "billingCheck": {
+    "message": "Sjekk hvordan du sier opp og når du blir belastet neste gang."
+  },
+  "cookieStore": {
+    "message": "Egne og partneres informasjonskapsler brukes til drift og måling. Med samtykke tilpasses innhold og markedsføring."
+  },
+  "cookieOptionalList": {
+    "message": "Noen informasjonskapsler er valgfrie. Nettstedet nevner besøksanalyse, tilpasning, markedsføring og sosiale medier."
+  },
+  "cookieUsageAds": {
+    "message": "Nettstedet bruker informasjonskapsler til å kartlegge aktivitet og interesser. Nettstedet og tredjeparter bruker dette til relevante annonser og analyse."
+  },
+  "cookieObjectGuide": {
+    "message": "Se etter et eget valg for å protestere på behandling basert på berettiget interesse."
+  },
+  "policyConsentSection": {
+    "message": "Se etter «$1» for å finne ut hvordan du kan trekke tilbake samtykket."
+  },
+  "communityExplore": {"message":"Fellesskapets oversikt · Bidra"},
+  "communityService": {"message":"$1 · Se kilder eller bidra"},
+  "communityMissing": {"message":"Ingen oppdaterte, uavhengige vurderinger passer innstillingene dine. Hjelp oss å sjekke en kilde."},
+  "communityReviewed": {"message":"Fellesskapets vurdering · Sjekk dato og region"},
+  "communityAvoid": {"message":"Du vil helst unngå dette"},
+  "communityWarn": {"message":"Du har valgt å få varsel om dette"},
+  "communityRules": {"message":"Varsler fra fellesskapet"},
+  "communityExplanation": {"message":"Varslene bygger på uavhengig gjennomgåtte funn og tar aldri valg for deg. Last åpne sider på nytt etter endringer."},
+  "communityInline": {"message":"Bruk disse valgene og landet på kort på nettsider. Nettsteder kan merke endringer i kortet."},
+  "communityRegion": {"message":"Valgfri landskode (NO, US)"},
+  "rule_renewal": {"message":"Automatisk fornyelse"},
+  "rule_training": {"message":"KI-trening"},
+  "rule_sale": {"message":"Salg av personopplysninger"},
+  "rule_reuse": {"message":"Gjenbruk av innholdet ditt"},
+  "rule_ads": {"message":"Tilpassede annonser"},
+  "rule_neutral": {"message":"Ingen varsler"},
+  "rule_warn": {"message":"Varsle meg"},
+  "rule_avoid": {"message":"Jeg vil helst unngå dette"},
   "effectiveLabel": {
     "message": "gjelder fra"
   }

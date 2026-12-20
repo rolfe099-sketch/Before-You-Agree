@@ -2,13 +2,17 @@
 
 # Before You Agree
 
-**See what you’re agreeing to. Keep the wording. Find out what changed.**
+**An update email says the policy changed. Did it mention that 30 days became 365?**
 
-Before You Agree helps you understand cookie choices, privacy policies and terms of service in Firefox and Chrome. Analysis runs on your device. No account, tracking or remote AI.
+Before You Agree explains cookie choices and signup terms in Firefox and Chrome. Save a policy and compare the next version with an update email. Analysis runs on your device. No account, tracking or remote AI.
+
+**[Try the comparison in your browser](https://rolfe099-sketch.github.io/Before-You-Agree/demo/)** · [Check one public clause](https://rolfe099-sketch.github.io/Before-You-Agree/services/netflix/) · [Contribute](CONTRIBUTING.md)
+
+The interactive v0.7 preview runs the project's comparison code on fictional policies. No installation, inbox access or personal text needed.
 
 [![Install Before You Agree from Firefox Add-ons](docs/install-firefox.svg)](https://addons.mozilla.org/en-US/firefox/addon/before-you-agree-eriksen-labs/) [![Install Before You Agree from the Chrome Web Store](docs/install-chrome.svg)](https://chromewebstore.google.com/detail/before-you-agree/cladbppeohoogdcaongdncmeogofbgfj)
 
-**[What’s new in v0.6.0](https://github.com/rolfe099-sketch/Before-You-Agree/releases/tag/v0.6.0)** · [First install](#first-install) · [Try the demo](docs/TESTING.md) · [Development build](#install-a-development-build)
+**[What’s new in v0.6.0](https://github.com/rolfe099-sketch/Before-You-Agree/releases/tag/v0.6.0)** · [First install](#first-install) · [Local tests](docs/TESTING.md) · [Development build](#install-a-development-build)
 
 [![Checks](https://github.com/rolfe099-sketch/Before-You-Agree/actions/workflows/check.yml/badge.svg)](https://github.com/rolfe099-sketch/Before-You-Agree/actions/workflows/check.yml)
 [![License MPL 2.0](https://img.shields.io/badge/license-MPL%202.0-146958)](LICENSE)
@@ -16,6 +20,14 @@ Before You Agree helps you understand cookie choices, privacy policies and terms
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/endoftheend)
 
 [Permissions](docs/ARCHITECTURE.md#permissions) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Roadmap](docs/ROADMAP.md) · [Contribute](CONTRIBUTING.md)
+
+## Help check a policy
+
+[Browse the community dashboard](https://rolfe099-sketch.github.io/Before-You-Agree/) · [Check the Netflix example](https://rolfe099-sketch.github.io/Before-You-Agree/services/netflix/) · [How review works](community/README.md)
+
+Pick a service, compare a short excerpt with the linked public policy, then suggest a correction, translate it or offer to keep it up to date. You can prepare a contribution in your browser without writing code. GitHub posts are public. Keep personal information and saved agreements out of drafts.
+
+The 0.7 development build includes an offline copy of the directory. Pending and expired findings stay out of automatic summaries. A reviewed finding covers one policy clause and may depend on your region or plan. Check the current wording before deciding.
 
 ## See the summary where you decide
 
@@ -60,7 +72,9 @@ Suppose a service says it updated its AI training policy. You saved its previous
 | We retain account data for **30 days** after deletion. | We retain account data for **365 days** after deletion. | The time period changed. No retention keywords found in the pasted announcement. |
 | No matching clause | We may use public posts to train our AI models. | New AI wording. Related keywords appear in the announcement. |
 
-This is a fictional example you can [try locally](docs/TESTING.md). The extension shows both passages so you can judge their significance.
+Try the [subscription example](https://rolfe099-sketch.github.io/Before-You-Agree/demo/#billing). The fictional email includes the monthly price and leaves out the processing fee increase. Select **Include exact policy wording** to see how the comparison changes.
+
+[![Fictional policy comparison showing a change from 30 to 365 days](website/demo/preview.png)](https://rolfe099-sketch.github.io/Before-You-Agree/demo/)
 
 <details>
 <summary>See the comparison screen from the browser test</summary>
@@ -130,4 +144,4 @@ Use [fictional examples](SUPPORT.md) when asking for help. Never post a real agr
 
 [Report a detection problem](https://github.com/rolfe099-sketch/Before-You-Agree/issues/new/choose) using a fictional example, [contribute a rule](CONTRIBUTING.md) or [buy the maintainer a coffee](https://buymeacoffee.com/endoftheend). Donations are optional and unlock no features.
 
-Extension code is licensed under the [Mozilla Public License 2.0](LICENSE). [IBM Plex Sans](https://www.ibm.com/plex/) is included under its own [SIL Open Font License 1.1](extension/fonts/OFL.txt).
+Extension code is licensed under the [Mozilla Public License 2.0](LICENSE). The extension bundles [IBM Plex Sans](https://www.ibm.com/plex/) under its [SIL Open Font License 1.1](extension/fonts/OFL.txt). The public and offline directories bundle [Source Sans 3](https://github.com/adobe-fonts/source-sans) under its [SIL Open Font License 1.1](website/OFL.txt).

@@ -1,4 +1,6 @@
 const results = $('results')
+const explore = action(byaText('communityExplore'),()=>api.tabs.create({url:api.runtime.getURL('community/index.html')}))
+$('coverage').append(explore)
 function openReader(hash) {
   return api.tabs.create({ url: api.runtime.getURL('reader.html') + '#' + hash })
 }
@@ -11,12 +13,12 @@ function showCookies(banner, priorities) {
   section.append(el('h1', byaText('cookieChoices')), el('p', byaText('whatTheBannerSaysTrackingNot')))
   const {choices,purpose} = Policy.cookieSummary(banner)
   if (purpose) section.append(el('blockquote',purpose))
-  for (const choice of choices.slice(0,2)) {
+  for (const choice of choices) {
+    if (!choice.button || choice.name==='Settings') continue
     const card = el('details', null, 'choice')
     const summary = el('summary')
-    summary.append(icon(choice.name === 'Accept' ? 'metrics' : 'cookie'),el('strong', choice.button || byaText(choice.name.toLowerCase())))
-    summary.append(el('span', choice.plain || choice.evidence[0] || (choice.button ?
-      byaText('theEffectOfThisButtonIs') : byaText('noMatchingButtonDetectedHere')), 'excerpt'))
+    summary.append(icon(choice.name === 'Accept' ? 'metrics' : 'cookie'),el('strong', choice.button))
+    summary.append(el('span', choice.plain || choice.evidence[0] || choice.guide, 'excerpt'))
     card.append(summary,el('blockquote', choice.evidence.join('\n') || banner.text || byaText('noTextExtracted')))
     section.append(card)
   }
@@ -26,7 +28,7 @@ function showCookies(banner, priorities) {
   const details = el('details', null, 'finding')
   details.append(el('summary',byaText('readBannerText')), el('blockquote',banner.text || byaText('noTextExtracted')))
   const settings = choices[2]
-  if (settings.button) section.append(el('p',settings.button + ' · ' + (settings.evidence[0] || byaText('cookieSettingsGuide'))))
+  if (settings.button) section.append(el('p',settings.button + ' · ' + (settings.evidence[0] || settings.guide)))
   section.append(details)
   for (const topic of Policy.find(banner.text, priorities)) section.append(finding(topic,true))
   results.append(section)
@@ -39,6 +41,13 @@ async function run() {
   const {priorities = []} = await api.storage.local.get('priorities')
   message('')
   $('site').textContent = page.site
+  const service=Coverage.service(page.site)
+  if(service) {
+    explore.textContent=byaText('communityService',service.name)
+    explore.onclick=()=>api.tabs.create({url:api.runtime.getURL('community/index.html')+'#'+service.id})
+    $('coverage').prepend(await communityCard(service,false))
+  }
+  if (page.embedded) results.append(el('p',byaText('cookieFrame'),'warning'))
   if (page.banner && !page.policyDialog) showCookies(page.banner, priorities)
   if (page.document) {
     const section = el('section')
@@ -70,7 +79,7 @@ async function run() {
         try {
           const target = {tabId:tab.id}
           await api.scripting.executeScript({target,func:()=>{ globalThis.byaManual = true }})
-          await api.scripting.executeScript({target,files:['i18n.js','plain.js','engine.js','scan.js','agreements.js','hints.js']})
+          await api.scripting.executeScript({target,files:['i18n.js','plain.js','engine.js','scan.js','agreements.js','community/catalog.js','community/directory.js','coverage.js','hints.js']})
           const [result] = await api.scripting.executeScript({target,args:[tab.url,page.links],func:(url,links)=>{
             if (location.href !== url || JSON.stringify(scanPage('inline')?.links)!==JSON.stringify(links)) return false
             globalThis.beforeYouAgree()
@@ -101,8 +110,9 @@ async function run() {
       next.scrollIntoView()
     })
     const first = results.querySelector('section')
-    if (page.policyDialog) first.querySelector('h1').after(jump)
-    else first.querySelectorAll('.choice')[1].after(jump)
+    const lastChoice = [...first.querySelectorAll('.choice')].at(-1)
+    const target = lastChoice || first.querySelector('h1')
+    target.after(jump)
   }
   if (/^https?:/.test(tab.url)) {
     results.append(action(byaText('manageSummariesForThisSite'),()=>openReader('privacy='+tab.id),'text'))

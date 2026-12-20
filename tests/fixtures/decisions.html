@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Fieldnotes</title>
+<body>
+<footer><div class="cookie-link"><a href="#preferences">Cookie Preferences</a> -</div></footer>
+<form id="join">
+  <h1>Create account</h1>
+  <input type="password" value="never-include">
+  <label><input type="checkbox" required>I have read and agree to Fieldnotes’ <a href="/must-not-load-terms">Terms of Service</a> and <a href="/must-not-load-privacy">Privacy Policy</a>.</label>
+</form>
+<section id="anonymous">
+  <p>Fieldnotes and third parties use essential and non-essential cookies to provide, secure, analyze and improve our services, and to show you relevant ads on and off Fieldnotes.</p>
+  <p>Select Accept to consent or Reject to decline non-essential cookies for this use.</p>
+  <div><button>Accept</button><button>Reject</button></div>
+</section>
+<main id="terms" hidden>
+  <h1>Terms of Service</h1>
+  <p>We automatically charge your card at each renewal until you cancel.</p>
+</main>
+<div id="component"></div>
+<iframe hidden title="Cookieinnstillinger" width="500" height="320" srcdoc="<p>never-include</p>"></iframe>
+<section id="negative" hidden>
+  <p>We use cookies to measure visits to this website.</p>
+  <div contenteditable>never-include</div>
+  <button>Accept all</button><button>Reject all</button>
+</section>
+<script>
+  const tree = document.querySelector('#component').attachShadow({mode:'open'})
+  document.addEventListener('click',()=>document.body.dataset.clicked='yes')
+  document.addEventListener('show-options',()=>{
+    tree.innerHTML = '<section class="cookie-panel"><p>Cookies are used to remember your settings, perform traffic measurements, improve our services and to follow your use of the website and show you the most relevant messages.</p><demo-button>Accept necessary</demo-button> <demo-button>Accept selected</demo-button> <demo-button>Accept all</demo-button></section>'
+  })
+  document.addEventListener('clear-options',()=>tree.replaceChildren())
+</script></body></html>

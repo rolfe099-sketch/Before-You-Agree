@@ -14,12 +14,12 @@ English and Bokmål inputs, English interface. These are correlated, developer-a
 | notice exact | 18 | 18 |
 | two changes | 18 | 18 |
 | price | 12 | 12 |
-| plain wording | 10 | 10 |
+| plain wording | 11 | 11 |
 | billing wording | 23 | 23 |
 | Bokmål | 15 | 15 |
-| unrelated | 26 | 26 |
+| unrelated | 27 | 27 |
 | cookies | 10 | 10 |
-| **Total** | **282** | **282** |
+| **Total** | **284** | **284** |
 
 ## Known failures
 

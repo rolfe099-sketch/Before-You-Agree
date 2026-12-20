@@ -1,7 +1,7 @@
 // Shared by the popup and the isolated content script. No policy is requested
 // until the user chooses the review control. Never forward URLs to a worker.
 globalThis.Agreements = (() => {
-  function signup({notice,links,checkedMarketing}) {
+  function signup({notice,links,checkedMarketing,requiredAgreement}) {
     const lines = []
     if (notice) {
       const adult = links.length && /^by continuing,? you confirm (?:that )?you are an adult and have read and accepted [^.!?]+\./i.test(notice) &&
@@ -10,7 +10,9 @@ globalThis.Agreements = (() => {
       const clauses = Policy.clauses(notice)
       for (const line of clauses) {
         if (adult && /^by continuing/i.test(line)) continue
-        if (/^your information may be used for marketing purposes,? but you can opt out at any time\.?$/i.test(line)) {
+        if (/^i have read and agree to (?:[\p{L}\d.'’ -]{1,60} )?terms of service and (?:the )?privacy policy\.?$/iu.test(line) && !/\b(?:not|unless|except|only|if)\b/i.test(line)) {
+          lines.push(byaText(requiredAgreement ? 'agreementRequired' : 'agreementConfirm'))
+        } else if (/^your information may be used for marketing purposes,? but you can opt out at any time\.?$/i.test(line)) {
           lines.push(byaText('yourInformationMayBeUsedFor'))
         } else if (/agree|confirm|accept|continuing|terms|privacy|marketing|opt.out|consent|godtar|samtykke/i.test(line)) lines.push(line)
       }

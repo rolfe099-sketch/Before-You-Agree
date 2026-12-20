@@ -54,8 +54,9 @@ globalThis.Policy = (() => {
   const explicitChargePrice = /\bcharge[ds]?\s+(?:you\s+)?(?:\p{Sc}\s*\d|(?:USD|EUR|NOK|GBP|CAD|AUD|COP)\s*\d|\d+(?:[.,]\d+)?\s*(?:kr|USD|EUR|NOK|GBP|CAD|AUD|COP|dollars?|euros?)\b|(?:an?\s+)?(?:[\p{L}-]+\s+){0,3}fees?\b|(?:your|the|a)\s+(?:(?:credit|debit|payment)\s+)?card\b)/iu
   const legalCharge = /\bcharged with\b.{0,55}\b(?:crimes?|offen[cs]es?|felon(?:y|ies)|misdemeanou?rs?)\b|\b(?:criminal|felony|criminal offence) charges?\b|\bcharged\b.{0,35}\b(?:prosecutors?|indictment)\b/i
   const electricCharge = /\b(?:battery|batteries|charger|electric vehicle|power bank|electric(?:al)? charge)\b|\b(?:devices?|cells?)\b.{0,35}\b(?:charges? overnight|charged (?:automatically )?(?:every night|overnight)|hold(?:s)? an? electric charge)\b/i
+  const modelImprovement = /\b(?:improv\w*|develop\w*)\b.{0,60}\blanguage models?\b|\b(?:forbedr|videreutvikl)\w*.{0,60}\bspråkmodell(?:en|er|ene)?\b/iu
   const extraPatterns = {
-    ai:/\b(?:improv\w*|train\w*|develop\w*)\b.{0,60}\blanguage models?\b/i,
+    ai:[modelImprovement,/\btrain(?:ing|s|ed)?\b.{0,60}\blanguage models?\b/i,/\btren(?:e|er|te|ing)\b.{0,60}\bspråkmodell(?:en|er|ene)?\b/iu],
     sharing:[partnerUse, /\bthird part(?:y|ies)\b.{0,55}\b(?:data|information)\b.{0,65}\bshare it\b|\bshare your payment credentials?\b|dele personopplysningene dine med/i],
     retention:[backupPeriod,noStorage], rights:lastingRights, security:safeguard,
     billing:[deadline, recurringBilling]
@@ -96,12 +97,24 @@ globalThis.Policy = (() => {
       .map(s => s.trim().replace(/\s+/g, ' ')).filter(Boolean)
   }
 
+  // Improving a language model does not establish a training method or consent.
+  // Use a neutral title and prompt unless the quoted wording mentions training.
+  const trainingMention = /\btrain(?:ing|s|ed)?\b(?!\s+(?:tickets?|stations?|journeys?|rides?)\b)|\btren(?:e|er|te|ing)\b|modelltrening/iu
+  function neutralAI(item, quotes) {
+    if (item.id!=='ai' || !quotes.some(q=>modelImprovement.test(q))) return item
+    if (quotes.some(q=>trainingMention.test(q))) {
+      const training=topics.find(t=>t.id==='ai')
+      return {...item,name:training.name,help:training.help}
+    }
+    return {...item,name:byaText('aiTopic'),help:byaText('checkModelImprovement')}
+  }
+
   function find(text, priorities = []) {
     const lines = clauses(text)
-    return topics.map(topic => ({
-      ...topic, pinned: priorities.includes(topic.id),
-      quotes: lines.filter(line => matchesTopic(topic,line))
-    })).filter(t => t.quotes.length).sort((a, b) => Number(b.pinned) - Number(a.pinned))
+    return topics.map(topic => {
+      const quotes = lines.filter(line => matchesTopic(topic,line))
+      return {...neutralAI(topic,quotes), pinned: priorities.includes(topic.id), quotes}
+    }).filter(t => t.quotes.length).sort((a, b) => Number(b.pinned) - Number(a.pinned))
   }
 
   // Count duplicates. A move does not count as a textual change.
@@ -134,20 +147,26 @@ globalThis.Policy = (() => {
         for (const match of matches) group.tags.add(match.id)
       }
     }
-    return { added, removed, groups: [...groups.values()].flatMap(pairPeriods).sort((a, b) =>
+    const paired = [...groups.values()].flatMap(pairFigures)
+    for (const g of paired) {
+      if (g.id==='ai') g.name=neutralAI(g,[...g.before,...g.after]).name
+    }
+    return { added, removed, groups: paired.sort((a, b) =>
       Number(b.pinned) - Number(a.pinned) || Number(a.id === 'other') - Number(b.id === 'other')) }
   }
 
   const periods = /\b\d+\s+(?:hours?|days?|weeks?|months?|years?|timer|dager|uker|måneder|år)(?!\p{L})/giu
-  // Split a topic only when every clause has one unique, unchanged frame.
-  // Partial matches, duplicate frames and multi-period sentences stay grouped.
-  function pairPeriods(group) {
+  const money = /[$€£]\s?\d+(?:[.,]\d+)?|\b(?:USD|EUR|NOK)\s?\d+(?:[.,]\d+)?|\b\d+(?:[.,]\d+)?\s?(?:(?:USD|EUR|NOK|kr)\b|%)/gi
+  // Pair only unique frames. Keep the currency or percent sign in the key.
+  function pairFigures(group) {
     if (group.before.length < 2 || group.before.length !== group.after.length) return [group]
     function index(lines) {
       const byFrame = new Map()
       for (const line of lines) {
-        if (line.match(periods)?.length !== 1) return null
-        const frame = line.replace(periods,'#')
+        const amounts = line.match(money) || []
+        if ((line.match(periods)||[]).length + amounts.length !== 1) return null
+        const frame = amounts.length ? line.replace(money,value=>value.replace(/\d+(?:[.,]\d+)?/,'#')) :
+          line.replace(periods,'#period')
         if (byFrame.has(frame)) return null
         byFrame.set(frame,line)
       }
@@ -167,36 +186,65 @@ globalThis.Policy = (() => {
 
   function cookies(text, buttons) {
     const lines = clauses(text)
-    const necessary = /(?:necessary|essential|required)(?: cookies)? only|only (?:strictly )?(?:necessary|essential|required)|kun nødvendige/i
-    const decline = /reject|decline|avvis|do not accept|refuse|deny all/i
-    const accept = /\baccept\b|allow all|godta|tillat/i
-    const settings = /settings|manage|options|customi[sz]e|preferenc|innstillinger|tilpass|valg/i
+    const necessary = /(?:necessary|essential|required)(?: cookies)? only|only (?:strictly )?(?:necessary|essential|required)|(?:kun|bare) nødvendige|^(?:accept (?:strictly )?(?:necessary|essential|required)(?: cookies)?|godta nødvendige(?: informasjonskapsler)?)$/i
+    const decline = /\b(?:reject|decline|avvis|avslå|do not accept|refuse|deny all)(?!\p{L})/iu
+    const accept = /\b(?:accept|allow all|godta|tillat)\b/i
+    const settings = /\b(?:settings|manage|preferences?|innstillinger|tilpass|valg)\b|innstillinger$|^(?:options|customi[sz]e|personali[sz]e cookies)$/i
+    const selected = /^(?:accept selected(?: cookies)?|godta valgte(?: informasjonskapsler)?|lagre innstillingene|lagre innstillinger|save (?:my )?(?:selection|preferences))$/i
     function choice(s) {
       if (decline.test(s) || necessary.test(s)) return 'Decline'
-      if (settings.test(s)) return 'Settings'
+      if (selected.test(s)) return 'Selected'
       if (accept.test(s)) return 'Accept'
+      if (settings.test(s)) return 'Settings'
     }
-    const choices = ['Accept','Decline','Settings'].map(name => {
+    const labels = new Set(buttons.map(s=>s.toLowerCase()))
+    const prose = lines.filter(s=>!labels.has(s.toLowerCase()))
+    const names = ['Accept','Decline','Settings']
+    if (buttons.some(b=>selected.test(b))) names.push('Selected')
+    const choices = names.map(name => {
       const evidence = []
+      const button = buttons.find(b => choice(b)===name)
+      if (name==='Selected') return {name,button,evidence}
       for (const [i,line] of lines.entries()) {
-        if (buttons.includes(line) || choice(line)!==name || line.length<=20) continue
+        if (labels.has(line.toLowerCase()) || choice(line)!==name || line.length<=20) continue
         if (accept.test(line) && decline.test(line) && !/do not accept/i.test(line)) continue
+        if (name==='Settings' && !/\b(?:select|change|update|choose|manage|click|visit|velg|endre|klikk|tilpass)\b/i.test(line)) continue
+        if (name==='Accept' && /\b(?:accept or manage|accept or customi[sz]e)\b/i.test(line)) continue
         const next = lines[i+1]
+        if (/^(?:if you choose [“"]?accept all[”"]? we['’]ll also use cookies to|if you accept all,? we also use cookies to):$/i.test(line)) {
+          const list = []
+          for (const item of lines.slice(i+1,i+5)) {
+            if (choice(item) || labels.has(item.toLowerCase()) || item.length>160) break
+            list.push(item)
+          }
+          if (list.length) evidence.push(line+' '+list.join(' · '))
+          continue
+        }
         // Never use another control's explanation to describe this choice.
         const linked = next && !buttons.includes(next) && !choice(next) &&
           (qualification.test(next) || contrast.test(next) ||
            /^(?:(?:we|our partners|you) (?:may |will |can )?still|(?:vi|du) kan fortsatt|(?:essential|necessary) cookies (?:will )?remain)\b/i.test(next))
         evidence.push(linked ? line+' '+next : line)
       }
-      const button = buttons.find(b => choice(b)===name)
       const plain = button && evidence.length===1 ? PlainLanguage.cookie(name,button,evidence[0]) : undefined
       return {name, button, evidence, plain}
     })
+    // Only map a joint statement when the two labels and the entire
+    // sentence match. Do not split arbitrary opposing or qualified clauses.
+    const [yes,no] = choices
+    const pair = prose.find(s=>/^select accept to consent or reject to decline non-essential cookies for this use\.?$/i.test(s))
+    if (pair && /^accept$/i.test(yes.button) && /^reject$/i.test(no.button) &&
+        !yes.evidence.length && !no.evidence.length &&
+        !prose.some(s=>s!==pair && (accept.test(s) || decline.test(s) || qualification.test(s) || contrast.test(s)))) {
+      yes.plain = byaText('cookieOptionalYes')
+      no.plain = byaText('cookieOptionalNo')
+      yes.evidence.push(pair)
+      no.evidence.push(pair)
+    }
     // An "accept all" sentence can just point back to the policy. Look at
     // the consent sentence before it, without assigning it to other buttons.
-    const yes = choices[0]
     if (/^(?:accept all|godta alle)$/i.test(yes.button) && !yes.plain) {
-      const explanation = PlainLanguage.optionalCookies(lines.filter(s=>!buttons.includes(s)),yes.evidence)
+      const explanation = PlainLanguage.optionalCookies(prose,yes.evidence)
       if (explanation) {
         yes.plain = explanation.summary
         yes.evidence.unshift(explanation.source)
@@ -213,11 +261,22 @@ globalThis.Policy = (() => {
       accept.plain = byaText('cookieReferralGap')
     }
     const all = clauses(text)
-    const lines = all.filter(s=>s.length>22 && !buttons.includes(s) &&
+    const lines = all.filter(s=>s.length>22 && !buttons.some(b=>b.toLowerCase()===s.toLowerCase()) &&
       !choices.some(c=>c.evidence.some(q=>q.includes(s))))
+    for (const c of choices) {
+      if (!c.button || c.plain || c.evidence.length) continue
+      if (c.name==='Selected') c.guide = byaText('cookieSelectedGuide')
+      else if (c.name==='Settings') c.guide = byaText(all.some(s=>/including your right to object where legitimate interest is used/i.test(s)) ? 'cookieObjectGuide' : 'cookieSettingsGuide')
+      else if (c.name==='Decline') c.guide = byaText(/necessary|essential|required|nødvendige/i.test(c.button) && !/reject|decline|avvis/i.test(c.button) ? 'cookieNecessaryGuide' : 'cookieDeclineGuide')
+      else if (/^(?:accept all|godta alle)(?: cookies| informasjonskapsler)?$/i.test(c.button)) c.guide = byaText('cookieAllGuide')
+      else c.guide = byaText('cookieConsentGuide')
+    }
+    if (choices[0].plain && choices[0].evidence.length>1) return {choices}
+    const plain = PlainLanguage.cookiePurpose(lines,all)
+    if (plain) return {choices,purpose:plain}
     const purpose = lines.find(s=>/with (?:your )?consent|med (?:ditt )?samtykke|optional cookies|valgfrie informasjonskapsler/i.test(s)) ||
-      lines.find(s=>/analytics|analysere|analy[sz]e traffic|advertising|markedsføring|personaliz|statistikk/i.test(s)) || lines[0]
-    if (!purpose || choices[0].plain && choices[0].evidence.length>1) return {choices}
+      lines.find(s=>/analytics|analysere|analy[sz]e|advertis|\bads\b|markedsføring|personali[sz]|statistikk|traffic measurements|annonser|bruksmønstre/i.test(s)) || lines[0]
+    if (!purpose) return {choices}
     const next = all[all.indexOf(purpose)+1]
     const linked = next && !buttons.includes(next) && !choices.some(c=>c.evidence.includes(next)) &&
       (contrast.test(next) || qualification.test(next))
@@ -371,7 +430,7 @@ globalThis.Policy = (() => {
   // never infer permission, safety or whether a statement is affirmative.
   const evidence = {
     sharing:/\b(?:sell(?:ing)?|sold|refuse to share|share anonymous|disclose your|share your|share personal)\b|deler (?:dine|person)|selger (?:aldri |ikke )?data/i,
-    ai:/\btrain(?:ing)?\b|language models?|trene|modelltrening/i,
+    ai:/\btrain(?:ing)?\b|language models?|språkmodell|trene|modelltrening/i,
     retention:/as long as (?:necessary|needed)|(?:delete|retain).{0,80}(?:obligations|legal claims)|(?:\d+|to|tre|seks|tolv) (?:dager|timer|år|måneder)/i,
     rights:lastingRights,
     billing:/renew|recur|rolls? over|forny|before.{0,30}charge/i,
@@ -425,7 +484,10 @@ globalThis.Policy = (() => {
       result.push({id:t.id, name:t.name, summary:takeaway(t,quote), quote, help:t.help,position:positions.get(quote)})
     }
     result.sort((a,b)=>pinned(b.id)-pinned(a.id))
-    return result.slice(0,limit).map(item=>PlainLanguage.present(withContext(item,lines,offsets)))
+    return result.slice(0,limit).map(item=>{
+      const linked = withContext(item,lines,offsets)
+      return PlainLanguage.present(neutralAI(linked,[linked.quote]))
+    })
   }
 
   // Keep visitor examples attached to their heading. A provider's separate
@@ -505,22 +567,20 @@ globalThis.Policy = (() => {
     const lines = clauses(email)
     const exact = new Set(lines.map(normalize))
     if (group.after.length && group.after.every(s => exact.has(normalize(s)))) return byaText('newWordingAlsoAppearsInThe')
+    // Only a complete wording match clears the warning. Agreement on a
+    // topic or number cannot establish the same purpose, scope or exception.
+    result.missing = true
+    if (!group.after.length) return byaText('emailRemoval')
+    if (group.before.some(s=>exact.has(normalize(s)))) return byaText('emailPrevious')
+    if (group.after.some(s=>exact.has(normalize(s)))) return byaText('emailPartial')
     const topics = topicsForGroup(group)
     const related = lines.filter(s => topics.some(t => matchesTopic(t,s)))
-    if (!related.length) {
-      result.missing = true
-      return byaText('emailMissing',group.name)
-    }
-    const amounts = /\b\d+(?:[.,]\d+)?\s*(?:days?|hours?|weeks?|months?|years?|timer|dager|uker|måneder|år|USD|EUR|NOK)(?!\p{L})|[$€£]\d+(?:[.,]\d+)?/giu
+    if (!related.length) return byaText('emailMissing',group.name)
+    const amounts = new RegExp(money.source+'|'+/\b\d+(?:[.,]\d+)?\s*(?:days?|hours?|weeks?|months?|years?|timer|dager|uker|måneder|år)(?!\p{L})/.source,'giu')
     const values = group.after.join(' ').match(amounts) || []
     const found = new Set((related.join(' ').match(amounts)||[]).map(normalize))
     const missing = values.filter(v => !found.has(normalize(v)))
-    if (missing.length) {
-      result.missing = true
-      return byaText('emailFigures',missing.slice(0,3).join(', '))
-    }
-    // Overlap alone cannot establish the same subject, scope or condition.
-    if (values.length) result.missing = true
+    if (missing.length) return byaText('emailFigures',[...new Set(missing)].slice(0,3).join(', '))
     return values.length ? byaText('topicAndFiguresAppearInThe') :
       byaText('relatedTopicOnlyCheckWhetherThe')
   }
@@ -538,7 +598,6 @@ globalThis.Policy = (() => {
       const positive = s => s.replace(/^we (?:may |will )?/i,'')
       if (neg.test(a) && a.replace(neg,'') === positive(b) && /^we /i.test(b)) return byaText('removedRestriction')
       if (neg.test(b) && b.replace(neg,'') === positive(a) && /^we /i.test(a)) return byaText('newRestriction')
-      const money = /[$€£]\s?\d+(?:[.,]\d+)?|\b\d+(?:[.,]\d+)?\s?(?:USD|EUR|NOK)\b/gi
       if (a.match(money)?.length === 1 && b.match(money)?.length === 1 && a.replace(money,'#') === b.replace(money,'#')) {
         return byaText('amountChange',a.match(money)[0],b.match(money)[0])
       }

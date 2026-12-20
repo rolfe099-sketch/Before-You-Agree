@@ -65,3 +65,54 @@ test('recognize recurring plans and model improvement while excluding unrelated 
   assert.ok(topics('We charge a fee for battery replacement.').includes('billing'))
   assert.ok(topics('We collect your location near a retail store.').includes('location'))
 })
+
+test('show language-model improvement under AI without implying training or consent',()=>{
+  for (const text of ['Your photos help improve our language models.',
+                      'Your photos do not help improve our language models.']) {
+    const shown = Policy.highlights(text)
+    assert.deepEqual(shown.map(h=>h.id),['ai'])
+    assert.equal(shown[0].quote,text)
+    assert.equal(shown[0].summary,text)
+    assert.equal(shown[0].explanation,undefined)
+    for (const item of [shown[0],Policy.find(text)[0]]) {
+      assert.equal(item.name,'AI')
+      assert.doesNotMatch(item.help,/train|consent|permission|agree/i)
+    }
+  }
+  const classes = 'Your feedback helps improve our language classes.'
+  assert.deepEqual(Policy.find(classes),[])
+  assert.deepEqual(Policy.highlights(classes),[])
+})
+
+test('keep the training label when the quoted wording mentions training',()=>{
+  const improve = 'Your photos help improve our language models.'
+  for (const text of ['We use your photos to train our language models.',
+                      'We train on your photos to improve our language models.',
+                      improve+' However, our partners may use your photos for AI training.']) {
+    const [first] = Policy.highlights(text)
+    assert.equal(first.name,'AI training')
+    assert.equal(first.quote,text)
+  }
+  // A separate training clause labels the full topic, not the improvement quote.
+  const mixed = improve+' The service is open daily. We use posts for AI training.'
+  assert.equal(Policy.find(mixed)[0].name,'AI training')
+  const [first] = Policy.highlights(mixed)
+  assert.equal(first.name,first.quote===improve ? 'AI' : 'AI training')
+})
+
+test('use neutral labels in comparisons and for improvement wording in either language',()=>{
+  const old='Your photos help improve our language models.'
+  for (const line of ['Your train tickets help improve our language models.',
+    'We develop language models with feedback from trainers.',
+    'Vi bruker ikke bildene dine til å forbedre språkmodellene våre.']) {
+    assert.equal(Policy.find(line).find(t=>t.id==='ai')?.name,'AI')
+    const item=Policy.highlights(line).find(t=>t.id==='ai')
+    assert.equal(item?.name,'AI')
+    assert.equal(item.quote,line)
+    assert.equal(Policy.diff(old,line).groups.find(g=>g.id==='ai')?.name,'AI')
+  }
+  const [group]=Policy.diff(old,'We train language models on your photos.').groups
+  assert.equal(group.name,'AI training')
+  assert.equal(Policy.find('Vi trener språkmodellene våre på bildene dine.')[0]?.name,'AI training')
+  assert.deepEqual(Policy.find('Vi forbedrer språkkursene våre.'),[])
+})

@@ -22,7 +22,7 @@ jobs:
         run: node tests/accuracy/run.js --check >> "$GITHUB_STEP_SUMMARY"
       - name: Syntax and tests
         run: |
-          for file in extension/*.js; do node --check "$file"; done
+          for file in extension/*.js website/*.js website/demo/*.js; do node --check "$file"; done
           node --test tests/*.test.js
       - name: Check repeatable packaging
         run: |
@@ -39,9 +39,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - run: python scripts/build.py
       - name: Exercise a temporary add-on in a disposable Firefox profile
         run: python tests/browser.py firefox
+      - name: Compare a saved policy after a temporary Firefox upgrade
+        run: python tests/firefox_upgrade.py
 
   contribution:
     if: github.event_name == 'pull_request'
@@ -79,6 +82,10 @@ jobs:
           python3 -m playwright install chromium --with-deps --no-shell
           python3 tests/welcome.py
           python3 tests/browser.py chrome
+          if [ -f tests/directory.py ]; then
+            python3 scripts/community.py
+            python3 tests/directory.py
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: chrome-${{ matrix.version }}

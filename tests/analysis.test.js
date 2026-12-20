@@ -4,6 +4,15 @@ const assert = require('node:assert/strict')
 require('../extension/engine.js')
 require('../extension/agreements.js')
 
+test('a read-and-agree statement requires separate evidence before calling it mandatory',()=>{
+  const notice='I have read and agree to Fieldnotes’ Terms of Service and Privacy Policy.'
+  const links=[{name:'Terms of Service'},{name:'Privacy Policy'}]
+  assert.match(Agreements.signup({notice,links})[0],/asked to confirm/)
+  assert.match(Agreements.signup({notice,links,requiredAgreement:true})[0],/must confirm/)
+  const negative=notice.replace('agree','do not agree')
+  assert.deepEqual(Agreements.signup({notice:negative,links,requiredAgreement:true}),[negative])
+})
+
 const from = 'We do not use your private uploads to train AI models.'
 const to = from.replace('do not ','')
 const change = (a,b)=>Policy.diff(a,b).groups[0]
@@ -33,10 +42,10 @@ test('match notice dates and amounts without treating renewal as retention',()=>
 })
 test('distinguish topic mentions, matching figures and literal wording',()=>{
   const group = change('We retain data for 30 days.','We retain data for 365 days.')
-  assert.match(Policy.announcement(group,'Our retention policy changed.'),/no matching 365 days/)
+  assert.match(Policy.announcement(group,'Our retention policy changed.'),/couldn’t find “365 days”/)
   assert.match(Policy.announcement(group,'We retain backups for 365 days.'),/figures/)
   assert.match(Policy.announcement(group,'We retain data for 365 days.'),/New wording/)
-  assert.match(Policy.announcement(group,'We retain data for 1365 days.'),/no matching/)
+  assert.match(Policy.announcement(group,'We retain data for 1365 days.'),/couldn’t find “365 days”/)
 })
 test('necessary-only labels never become broad acceptance',()=>{
   for (const text of ['Accept necessary cookies only','Accept only essential cookies','Do not accept']) {
@@ -101,6 +110,17 @@ test('preserve a starred billing classification in Policy Memory price changes',
   assert.deepEqual(result.before,[from])
   assert.deepEqual(result.after,[to])
   assert.match(Policy.changeSummary(result),/Amount changed from \$9\.99 to \$12\.99/)
+})
+
+test('pair reordered billing figures only when the wording and units identify each fee',()=>{
+  const before='We charge a monthly fee of $10. We charge a processing fee of 3%.'
+  const after='We charge a processing fee of 5%. We charge a monthly fee of $12.'
+  const compare=text=>Policy.diff(before,text,['billing']).groups
+  assert.deepEqual(compare(after).map(Policy.changeSummary),[
+    'Amount changed from $10 to $12', 'Amount changed from 3% to 5%'
+  ])
+  assert.equal(compare(after.replace('$12','€12')).length,1)
+  assert.equal(compare(after.replace('5%','5% or $1')).length,1)
 })
 
 test('hardware can carry a real fee or cancellation right',()=>{

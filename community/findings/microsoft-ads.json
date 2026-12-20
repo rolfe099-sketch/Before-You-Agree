@@ -1,0 +1,15 @@
+{
+  "service": "microsoft",
+  "kind": "privacy",
+  "topic": "ads",
+  "effect": "ads",
+  "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+  "language": "en",
+  "region": "US",
+  "captured": "2026-12-17",
+  "version": "",
+  "quote": "help with sign-in, provide personalized ads",
+  "summary": "Microsoft lists personalized advertising among its cookie purposes.",
+  "action": "Check which advertising controls apply to your account.",
+  "credit": ""
+}

@@ -59,7 +59,8 @@ for (const [currency,format] of [['USD',n=>'$'+n],['EUR',n=>n+' EUR'],['NOK',n=>
 for (const [topic,examples] of Object.entries({
   sharing:['Our partners may use your data for their own purposes.','Advertising partners may use your information for analytics.','We never sell your data, but may share it with partners.'],
   retention:['We may keep backups for 2 years.','We store activity logs for six months.','Backups are kept for 90 days.'],
-  ai:['Our partners may independently use your data for AI training.','Your photos help improve our language models.'],
+  ai:['Our partners may independently use your data for AI training.','Your photos help improve our language models.',
+    'Your photos do not help improve our language models.'],
   billing:['Your plan rolls over every month.','Payments recur every four weeks.']
 })) for (const text of examples) add('plain wording',text,text,{topic,contains:[text]})
 
@@ -103,7 +104,8 @@ for (const text of [
   'You will not be charged unless prosecutors file a complaint.',
   'Our new font supports Nordic characters.','We model the price of wheat.','You may use the word partner.',
   'Terms and conditions.','This plan includes a desk.','We thank all participants.',
-  'Backup singers take the stage.','Our team will meet for lunch.'
+  'Backup singers take the stage.','Our team will meet for lunch.',
+  'Your feedback helps improve our language classes.'
 ]) add('unrelated',text,text,{none:true})
 
 for (const [label,expected] of [

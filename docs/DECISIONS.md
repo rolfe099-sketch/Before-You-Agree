@@ -1,6 +1,28 @@
 # Decision log
 
+## 2026-12-20 · Release candidate checks
+
+**Follow-up.** All six proposed excerpts matched their public source text across the English-language runs. The Microsoft, FINN and Discord retries reached the first three highlights. Spotify’s excerpt was present deeper in the extracted policy. Automated checks cannot establish independent review. The Condelica home and shop URLs also returned HTTP 403. The fictional consent and modal regressions passed, and the live flow remains unverified.
+
+Firefox 162.0.1 retained setup state when updating from the signed 0.6.0 baseline to an instrumented temporary candidate. A separate upgrade between temporary builds preserved the saved 30-day policy and compared it with 365 days. See [test scope](TESTING.md#upgrade-checks). Normalize line endings for packaged text to keep Windows builds identical to source archive builds.
+
+Preserve the original commit from #15 in #16 and regenerate both conflicting reports. Keep unreviewed findings disabled. Chromium and Firefox fixture checks passed. The Chromium harness now waits for the reader tab to open. An offline Chromium restart with an unpacked build from the v0.6.0 tag preserved a saved policy, priorities and access state. Run `python tests/upgrade.py` to repeat. Signed Firefox upgrades remain unverified.
+
+The read-only Chromium spot check (`python tests/public/release.py --live`) saw the AliExpress banner and privacy document. Vipps yielded one highlight and Telenor none. Condelica returned HTTP 403. After an en-US retry, Netflix and Dropbox included the target wording in the first three highlights. Spotify contained its target deeper in the source. Microsoft, FINN and Discord timed out on both runs. Live extraction does not establish independent approval or confirm the signup flow.
+
 Decisions guide development. A version target records intent. [Release notes](../CHANGELOG.md) record what was built and what the stores have confirmed. Add a dated entry when changing a decision and link the earlier entry.
+
+## 2026-12-20 · Public comparison demo
+
+Use a [no-install demo](https://rolfe099-sketch.github.io/Before-You-Agree/demo/) as the repository website. Visitors can test a concrete comparison and follow a link to check a real public policy. Use the development engine and explicitly fictional inputs. Keep real email and agreement text in the extension. Shared links carry only a preset name. Measure interest through aggregated GitHub traffic and voluntary contributions. No tracking pixels or user identifiers.
+
+## 2026-12-20 · Community coverage and GitHub Pages
+
+Keep the [public directory](https://rolfe099-sketch.github.io/Before-You-Agree/) on the project's GitHub Pages address. Source, evidence, issue forms and review history belong in this repository. The generated site lives on the gh-pages branch. No custom domain or separate account system is needed.
+
+Contributors can propose a finding, challenge it, translate it or volunteer to maintain a service. Stars, reactions and maintenance roles confer no approval authority. Require independent public review of the exact record. Recheck after 90 days from capture, even if review happened later. Keep pending, changed, stale and out-of-scope evidence out of automatic summaries. A service listing alone conveys no endorsement.
+
+Ship a validated local copy with each extension release. Keep local detection independent of coverage and avoid background lookups. Country and alert choices are optional. Personalization of on-page cards requires separate opt-in. [Review and publication procedure](../community/README.md).
 
 ## 2026-12-16 · Release evidence
 

@@ -8,6 +8,8 @@ See the [dated decisions and version targets](DECISIONS.md), [release notes](../
 
 ## Included in the developer preview
 
+- [Community directory](https://rolfe099-sketch.github.io/Before-You-Agree/) with public evidence, a review queue and service adoption. The extension uses a bundled snapshot. The first six draft findings need independent checks before they can appear automatically.
+
 - Browser-native English and Norwegian Bokmål catalogs, a browser-based translation guide, progress and contribution checks.
 
 - On demand, Selected websites and Everywhere access modes. The Privacy dashboard lists browser grants, scanner state, saved data counts and outgoing request behavior.

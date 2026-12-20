@@ -45,8 +45,36 @@ async function run() {
   const initial = await api.storage.local.get(null)
   assert(initial.welcomeShown && Object.keys(initial).length === 1, 'skip saved preferences')
   assert(!(await api.scripting.getRegisteredContentScripts()).length,'unexpected hint registration')
+  await load('community/index.html#netflix')
+  assert(get('profile').querySelector('h1')?.textContent==='Netflix','bundled service page')
+  assert(get('stats').hidden && get('profile').querySelector('blockquote'),'offline directory')
+  await load('reader.html#settings')
+  await until(()=>get('community-prefs')?.querySelector('select'),'community settings')
+  assert(!get('community-inline').checked,'on-page preferences must start off')
+  const select=get('community-prefs').querySelector('select')
+  assert(select.value==='neutral','unexpected automatic warning')
+  select.value='warn'
+  select.dispatchEvent(new frame.contentWindow.Event('change'))
+  await wait(200)
+  assert((await api.storage.local.get('communityPrefs')).communityPrefs?.renewal==='warn','preference persistence')
+  await api.storage.local.remove('communityPrefs')
   await load('popup.html')
   await until(() => get('results')?.querySelector('a'), 'signup link and cookie banner')
+  const sample={findings:[{
+    captured:new Date().toISOString().slice(0,10),region:'NO',kind:'terms',effect:'renewal',
+    summary:'Your subscription renews automatically.',action:'Check the cancellation date.',
+    quote:'The subscription renews unless cancelled.',url:'https://example.org/terms'
+  }]}
+  const card=()=>frame.contentWindow.communityCard(sample,true)
+  await api.storage.local.set({communityPrefs:{renewal:'warn',region:'NO',inline:true}})
+  assert(!(await card()).childElementCount,'unreviewed finding on card')
+  sample.findings[0].review={reviewer:'fixture'}
+  const reviewed=await card()
+  assert(reviewed.textContent.includes('Matches a warning') &&
+    reviewed.querySelector('details').textContent.includes(sample.findings[0].quote),'reviewed alert with source')
+  await api.storage.local.set({communityPrefs:{renewal:'warn',region:'NO',inline:false}})
+  assert(!(await card()).childElementCount,'country selection escaped into on-page card')
+  await api.storage.local.remove('communityPrefs')
   assert(get('results').querySelectorAll('a').length === 1,'unsafe link shown')
   assert(get('results').textContent.includes('marketing-related box'), 'marketing notice')
   assertDecision('Toolbar banner',get('results').innerText,'measure usage and personalize ads',
@@ -248,6 +276,54 @@ async function run() {
   await api.tabs.update(tab.id,{url:fixture+'policy.html'})
   await wait(1200)
   assertDecision('Policy',await visibleCard(),'30 days','Use the toolbar to compare or save a copy','Visible wording only')
+  await api.tabs.update(tab.id,{url:fixture+'decisions.html'})
+  await wait(1200)
+  const combined = await visibleCard()
+  assertDecision('Unmarked banner',combined,'target ads here and elsewhere','Reject · Declines non-essential','Tracking isn’t verified')
+  assert(!combined.includes('Cookie Preferences'),'picked footer link instead of consent banner')
+  assertDecision('Required agreement',combined,'you must confirm','terms and the privacy policy','Linked documents haven’t been read')
+  assert(!combined.includes('never-include'), 'form or frame contents surfaced')
+  await inspect(()=>{
+    for (const id of ['join','anonymous']) document.getElementById(id).hidden=true
+    document.getElementById('terms').hidden=false
+  })
+  await wait(750)
+  assert(!(await visibleCard()).includes('Cookie choices'),'stale consent card')
+  // Only the already attached open root changes during this update.
+  await inspect(()=>document.dispatchEvent(new Event('show-options')))
+  await wait(850)
+  const options = await visibleCard()
+  assertDecision('Three choices',options,'measure traffic','Accept necessary ·','Tracking isn’t verified')
+  assert(options.includes('Accept selected ·') && options.includes('Accept all ·') &&
+    !options.includes('No direct reject') && options.includes('renewal'),'shadow choices masked policy: '+options)
+  await load('popup.html')
+  await until(()=>get('results').querySelectorAll('.choice').length===3,'three popup choices')
+  assert(get('results').innerText.includes('Accept selected') && !get('results').innerText.includes('No direct reject'),'popup choices')
+  await inspect(()=>document.querySelector('#component').shadowRoot.querySelector('demo-button').remove())
+  await load('popup.html')
+  await until(()=>get('results').querySelector('.warning')?.textContent.includes('No direct reject'),'missing reject warning')
+  assert(get('results').querySelector('section button')?.innerText.includes('Terms of Service'),'policy jump lost')
+  await inspect(()=>{
+    document.dispatchEvent(new Event('clear-options'))
+    document.querySelector('iframe').hidden=false
+    document.getElementById('terms').hidden=true
+  })
+  await wait(850)
+  const embedded = await visibleCard()
+  assert(embedded.includes('separate frame') && !embedded.includes('never-include') && !embedded.includes('Accept selected'),'frame boundary')
+  assert(await inspect(()=>{
+    const frame = document.querySelector('iframe')
+    frame.title='Cookies & CCPA Preferences - Fieldnotes'
+    const named = scanPage().embedded
+    frame.title='Cookie recipes'
+    return named && !scanPage().embedded
+  }), 'named preferences frame or unrelated title')
+  await inspect(()=>{
+    document.querySelector('iframe').hidden=true
+    document.getElementById('negative').hidden=false
+  })
+  await wait(850)
+  assert(await inspect(()=>!globalThis.testCard?.host.isConnected && !document.body.dataset.clicked),'editable area or automatic choice')
   await api.storage.local.clear()
 }
 run().then(() => location.replace(fixture+'result?PASS')).catch(error =>

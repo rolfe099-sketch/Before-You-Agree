@@ -333,6 +333,35 @@ async function dashboard(tabId) {
   } catch { parent.replaceChildren(el('p',byaText('couldNotCheckPermissionsCheckThe'))) }
 }
 async function settings() {
+  const {communityPrefs={}}=await api.storage.local.get('communityPrefs')
+  const fields=$('community-prefs')
+  fields.replaceChildren()
+  async function saveRule(name,value) {
+    communityPrefs[name]=value
+    try { await api.storage.local.set({communityPrefs}) }
+    catch { message(byaText('couldNotSavePrioritiesCheckBrowser'),true); await settings() }
+  }
+  for (const key of ['renewal','training','sale','reuse','ads']) {
+    const label=el('label',byaText(`rule_${key}`))
+    const select=el('select')
+    for (const value of ['neutral','warn','avoid']) select.add(new Option(byaText(`rule_${value}`),value))
+    select.value=communityPrefs[key] || 'neutral'
+    select.onchange=()=>saveRule(key,select.value)
+    label.append(select)
+    fields.append(label)
+  }
+  const region=el('label',byaText('communityRegion'))
+  const code=el('input')
+  code.value=communityPrefs.region||''
+  code.maxLength=2
+  code.onchange=()=>{
+    code.value=/^[a-z]{2}$/i.test(code.value)?code.value.toUpperCase():''
+    saveRule('region',code.value)
+  }
+  region.append(code)
+  fields.append(region)
+  $('community-inline').checked=!!communityPrefs.inline
+  $('community-inline').onchange=e=>saveRule('inline',e.target.checked)
   priorityPicker($('watch'), priorities, async selection => {
     try {
       await api.storage.local.set({priorities: selection})

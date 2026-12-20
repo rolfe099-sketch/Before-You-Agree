@@ -300,7 +300,7 @@
     "description": "Shown in reader.js."
   },
   "setupStatusAndTopicPreferencesAre": {
-    "message": "Setup status and topic preferences are also stored here.",
+    "message": "Setup, topics, community alerts and optional country stay here. Change them in Settings.",
     "description": "Shown in reader.js."
   },
   "couldNotCheckPermissionsCheckThe": {
@@ -550,6 +550,14 @@
   "aiTraining": {
     "message": "AI training",
     "description": "Shown in engine.js."
+  },
+  "aiTopic": {
+    "message": "AI",
+    "description": "Title for wording about improving language models that does not mention training. Shown in engine.js."
+  },
+  "checkModelImprovement": {
+    "message": "Check which content this covers and any limits. Look for a separate explanation of how models are improved and what choices you have.",
+    "description": "Shown with aiTopic. Must not imply training, permission or consent."
   },
   "canTheyUseYourWorkTo": {
     "message": "Can they use your work to train models? Look for an opt-out and limits on private content.",
@@ -1387,12 +1395,24 @@
     "message": "$1 use the $2.",
     "description": "terms apply. Keep all numbered values. They contain counts, dates, source text or labels."
   },
+  "emailRemoval": {
+    "message": "This wording was removed. Check whether the email explains what replaces it or whether the old protection still applies.",
+    "description": "A removed clause has no replacement text to match."
+  },
+  "emailPrevious": {
+    "message": "The email includes the old wording. Check what changed in the new version.",
+    "description": "Only the earlier wording matched in full."
+  },
+  "emailPartial": {
+    "message": "Only some new clauses appear word for word in the email. Check the remaining changes.",
+    "description": "Partial match in a group of changed clauses."
+  },
   "emailMissing": {
     "message": "No matching keywords in the email for $1.",
     "description": "email missing. Keep all numbered values. They contain counts, dates, source text or labels."
   },
   "emailFigures": {
-    "message": "Related topic, but no matching $1 in the related email text.",
+    "message": "The email mentions this topic. We couldn’t find “$1” in those passages.",
     "description": "email figures. Keep all numbered values. They contain counts, dates, source text or labels."
   },
   "amountChange": {
@@ -1739,6 +1759,120 @@
     "message": "Related wording",
     "description": "Another sentence that clarifies the original passage."
   },
+  "cookieOptionalYes": {
+    "message": "Allows non-essential cookies for these uses.",
+    "description": "Consent explicitly linked to Accept."
+  },
+  "cookieOptionalNo": {
+    "message": "Declines non-essential cookies for these uses.",
+    "description": "Refusal explicitly linked to Reject."
+  },
+  "cookieNecessaryGuide": {
+    "message": "The narrowest label. Check what counts as necessary.",
+    "description": "Necessary consent label without verified behavior."
+  },
+  "cookieSelectedGuide": {
+    "message": "Check which categories are already selected.",
+    "description": "Selected consent categories."
+  },
+  "cookieAllGuide": {
+    "message": "Covers all listed categories. Check for optional uses.",
+    "description": "Scope suggested by an accept-all label."
+  },
+  "cookieConsentGuide": {
+    "message": "Signals consent. Check which purposes are included.",
+    "description": "Scope of consent not explicitly stated."
+  },
+  "cookieDeclineGuide": {
+    "message": "Signals refusal. Check which uses continue.",
+    "description": "Scope of refusal not explicitly stated."
+  },
+  "cookieServiceAds": {
+    "message": "The site and third parties use cookies to run, secure and improve the service, measure use and target ads here and elsewhere.",
+    "description": "Purposes including off-site ads."
+  },
+  "cookieBrowsingAds": {
+    "message": "The site and third parties collect browsing activity for analytics, tailored services and personalized ads.",
+    "description": "Purposes involving browsing activity."
+  },
+  "cookieMessages": {
+    "message": "Cookies remember settings, measure traffic and track your activity to improve services and tailor messages.",
+    "description": "Settings, measurement and personalization."
+  },
+  "cookieOffsiteAds": {
+    "message": "Cookies help improve the site and let it and third parties tailor content and ads here and elsewhere.",
+    "description": "Off-site personalized advertising."
+  },
+  "cookieSocialAds": {
+    "message": "The site and its partners collect information to tailor content and ads, measure traffic and enable social features.",
+    "description": "Personalization, analytics and social features."
+  },
+  "cookieUsage": {
+    "message": "The site uses its own and third-party cookies to improve the experience and learn about your activity and interests.",
+    "description": "Usage patterns and interests."
+  },
+  "cookiePartners": {
+    "message": "The site and $1 partners store or read device data such as unique IDs. Personalized ads are listed.",
+    "description": "The number of partners is $1."
+  },
+  "cookieFrame": {
+    "message": "Cookie settings are in a separate frame. I can’t read its choices. Check for optional uses and a reject button inside it.",
+    "description": "Frame title only. No access to frame contents."
+  },
+  "agreementRequired": {
+    "message": "To continue, you must confirm you’ve read and agree to both the terms and the privacy policy.",
+    "description": "Explicitly required checkbox."
+  },
+  "agreementConfirm": {
+    "message": "You’re asked to confirm you’ve read and agree to both the terms and the privacy policy.",
+    "description": "Consent wording with no confirmed requirement."
+  },
+  "policyCheck": {
+    "message": "No clear highlights. Check the policy for data uses, retention and how to withdraw consent.",
+    "description": "Privacy notice without reliable highlights."
+  },
+  "billingCheck": {
+    "message": "Check how to cancel and when the next charge is due.",
+    "description": "Follow-up for recurring payments."
+  },
+  "cookieStore": {
+    "message": "Site and partner cookies keep the site running and measure use. With consent, they tailor content and marketing.",
+    "description": "Consent for personalization."
+  },
+  "cookieOptionalList": {
+    "message": "Some cookies are optional. The site lists visitor analytics, personalization, marketing and social media.",
+    "description": "Mixed required and optional purposes."
+  },
+  "cookieUsageAds": {
+    "message": "The site uses cookies to learn about your activity and interests. It and third parties use this for relevant ads and analytics.",
+    "description": "Usage and interests with explicit third-party advertising and analysis."
+  },
+  "cookieObjectGuide": {
+    "message": "Check for a separate objection to uses based on legitimate interest.",
+    "description": "Prompt when an objection to legitimate interest is mentioned."
+  },
+  "policyConsentSection": {
+    "message": "To check how to withdraw consent, look for “$1”.",
+    "description": "Names a visible policy section without inferring that a right applies."
+  },
+  "communityExplore": {"message":"Community directory · Contribute","description":"Community directory and optional review preferences."},
+  "communityService": {"message":"$1 · View evidence or contribute","description":"Community directory and optional review preferences."},
+  "communityMissing": {"message":"No current independent review matches your settings. Help check a source.","description":"Community directory and optional review preferences."},
+  "communityReviewed": {"message":"Community review · Check date and region","description":"Community directory and optional review preferences."},
+  "communityAvoid": {"message":"You prefer to avoid this","description":"Community directory and optional review preferences."},
+  "communityWarn": {"message":"Matches a warning you chose","description":"Community directory and optional review preferences."},
+  "communityRules": {"message":"Community alerts","description":"Community directory and optional review preferences."},
+  "communityExplanation": {"message":"Alerts use only independently reviewed findings and never make choices for you. Reload open pages after changing settings.","description":"Community directory and optional review preferences."},
+  "communityInline": {"message":"Apply these preferences and country to on-page cards. Sites may notice changes in the card.","description":"Community directory and optional review preferences."},
+  "communityRegion": {"message":"Optional country code (NO, US)","description":"Community directory and optional review preferences."},
+  "rule_renewal": {"message":"Automatic renewal","description":"Community directory and optional review preferences."},
+  "rule_training": {"message":"AI training","description":"Community directory and optional review preferences."},
+  "rule_sale": {"message":"Sale of personal data","description":"Community directory and optional review preferences."},
+  "rule_reuse": {"message":"Reuse of your content","description":"Community directory and optional review preferences."},
+  "rule_ads": {"message":"Personalized ads","description":"Community directory and optional review preferences."},
+  "rule_neutral": {"message":"No alert","description":"Community directory and optional review preferences."},
+  "rule_warn": {"message":"Warn me","description":"Community directory and optional review preferences."},
+  "rule_avoid": {"message":"I prefer to avoid this","description":"Community directory and optional review preferences."},
   "effectiveLabel": {
     "message": "effective",
     "description": "effective label. "

@@ -21,13 +21,17 @@ def report(base,head):
     files=git('diff','--name-only','-z',base,head).split('\0')[:-1]
     manifest='extension/manifest.json'
     old,new=(at(ref,manifest) for ref in (base,head))
-    changes=git('diff','--no-ext-diff','--no-textconv','-U0',base,head,'--','extension','scripts/build.py')
+    changes=git('diff','--no-ext-diff','--no-textconv','-U0',base,head,'--','extension','website','community','scripts/build.py','scripts/community.py')
     lines='\n'.join(s for s in changes.splitlines() if s.startswith(('+','-')))
     def touched(pattern):
         return any(re.search(pattern,f) for f in files)
     def signal(pattern):
         return bool(re.search(pattern,lines,re.I))
     checks={
+        'Service hosts and maintainer consent':touched(r'^community/services\.json$'),
+        'Public evidence, excerpts and scope':touched(r'^community/findings/'),
+        'Independent reviews and approval links':touched(r'^community/reviews\.json$'),
+        'Community site or eligibility logic':touched(r'^website/|^scripts/community\.py$|^extension/coverage\.js$'),
         'Manifest permissions':any(old.get(k)!=new.get(k) for k in ('permissions','optional_permissions','host_permissions','optional_host_permissions')),
         'Network calls, URLs or domains':signal(r'https?://|fetch\(|XMLHttpRequest|sendBeacon|WebSocket|\.open\('),
         'Site permissions or injection':signal(r'permissions|allFrames|executeScript|ContentScripts') or touched(r'/access\.js$'),
