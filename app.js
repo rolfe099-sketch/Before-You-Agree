@@ -37,10 +37,12 @@ function badge(value) {
 }
 function renderList() {
   const q=$('search').value.toLowerCase().trim()
-  const filter=$('status').value
+  const filter=$('metrics').querySelector('[aria-pressed=true]').value
+  const owner=$('owner').value
   const rows=services.filter(s=>
     (!$('category').value || s.category===$('category').value) &&
-    (!filter || (filter==='Open to adopt'?!s.maintainer:status(s)===filter)) &&
+    (!owner || !!s.maintainer===(owner==='assigned')) &&
+    (!filter || status(s)===filter) &&
     [s.name,s.host,s.category,...s.findings.flatMap(f=>[f.kind,f.topic,f.summary])].join(' ').toLowerCase().includes(q))
   const order=['Recheck due','Needs review','Reviewed','Not covered']
   rows.sort((a,b)=>order.indexOf(status(a))-order.indexOf(status(b))||a.name.localeCompare(b.name,'en'))
@@ -51,10 +53,18 @@ function renderList() {
     a.href=bundled ? 'index.html#'+s.id : 'services/'+s.id+'/'
     const title=node('span')
     title.append(node('strong',s.name),node('small',s.host))
-    a.append(title,node('span',s.category),badge(status(s)),node('span',s.maintainer?'@'+s.maintainer:'Open to adopt'),node('span','→','arrow'))
+    const documents=[...new Set(s.findings.map(f=>f.kind==='ai'?'AI':f.kind))].join(', ')
+    const date=s.findings.map(f=>f.captured).sort().at(-1)
+    a.append(title,node('span',s.category),node('span',documents||'—','documents'),
+      node('span',date||'—','captured'),badge(status(s)),node('span','›','arrow'))
     $('rows').append(a)
   }
-  if(!rows.length) $('rows').append(button('Request coverage for a new service',()=>openDraft('Coverage request'),'plain'))
+  if(!rows.length) {
+    const empty=node('div',null,'empty')
+    empty.append(node('strong','No matching services'),node('p','Try a different status or clear the filters to see all services.'),
+      button('Show all services',()=>$('reset').click(),'outline'))
+    $('rows').append(empty)
+  }
 }
 function renderService(s) {
   const panel=$('profile')
@@ -201,15 +211,23 @@ $('submit').onclick=()=>openDraft('New finding')
 $('request').onclick=()=>openDraft('Coverage request')
 for(const category of new Set(services.map(s=>s.category))) $('category').add(new Option(category,category))
 for(const s of services) $('service').add(new Option(s.name,s.id))
-for(const id of ['search','category','status']) $(id).oninput=renderList
-$('reset').onclick=()=>{for(const id of ['search','category','status']) $(id).value='';renderList()}
-const totals=[services.length,services.filter(s=>status(s)==='Reviewed').length,services.filter(s=>['Needs review','Recheck due'].includes(status(s))).length]
-for(const [i,label] of ['Services','Reviewed','In review queue'].entries()) {
-  const box=node('small')
-  box.append(node('b',totals[i]),label)
-  $('metrics').append(box)
+for(const id of ['search','category','owner']) $(id).oninput=renderList
+$('reset').onclick=()=>{
+  for(const id of ['search','category','owner']) $(id).value=''
+  $('metrics').firstElementChild.click()
 }
-for(const s of [...services].sort((a,b)=>status(a).localeCompare(status(b)))) $('track').append(node('i',null,color(status(s))))
+for(const value of ['', 'Needs review','Reviewed','Recheck due','Not covered']) {
+  const total=services.filter(s=>!value || status(s)===value).length
+  if(!total && value==='Recheck due') continue
+  const tab=button(value||'All services',()=>{
+    for(const b of $('metrics').children) b.setAttribute('aria-pressed',String(b===tab))
+    renderList()
+  },'filter')
+  tab.value=value
+  tab.setAttribute('aria-pressed',String(!value))
+  tab.append(node('span',total))
+  $('metrics').append(tab)
+}
 const credits=new Map()
 for(const s of services) {
   if(s.maintainer) credits.set(s.maintainer,'Service maintainer')
@@ -222,4 +240,7 @@ for(const [name,role] of credits) {
 }
 if(profile) renderService(profile)
 else renderList()
-if(bundled) document.querySelectorAll('a[href^="./"]').forEach(a=>a.href='index.html'+a.hash)
+if(bundled) {
+  document.querySelectorAll('a[href^="./"]').forEach(a=>a.href='index.html'+a.hash)
+  $('people').querySelector('.actions').prepend(link('Live dashboard ↗','https://rolfe099-sketch.github.io/Before-You-Agree/'))
+}
