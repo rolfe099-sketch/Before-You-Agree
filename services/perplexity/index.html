@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><base href="../../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Perplexity · Community coverage · Before You Agree</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="directory.css">
+<script defer src="catalog.js"></script>
+<script defer src="directory.js"></script>
+<script defer src="app.js"></script>
+<script defer src="activity.js"></script></head><body data-profile="perplexity">
+<header><div class="wrap"><a class="brand" href="./"><img width="34" height="34" alt="" src="mark.svg">Before You Agree</a>
+<nav><a href="./" aria-current="page">Coverage</a><a href="./#people">Contributors</a><a href="https://github.com/rolfe099-sketch/Before-You-Agree">GitHub ↗</a></nav></div></header>
+<main class="wrap">
+<div id="home">
+<div class="hero"><div><p class="eyebrow">Community directory</p>
+<h1>Who’s checked the terms?</h1>
+<p>Find a service, check the evidence or help review a policy.</p>
+<div class="actions"><button id="submit">Contribute a finding</button><button id="request" class="outline">Request a service</button></div></div>
+<aside><h2>Review progress</h2><div id="metrics"></div><div id="track" aria-hidden="true"></div><small>Only independently reviewed, current findings can appear in automatic summaries.</small></aside></div>
+<section id="directory">
+<div class="bar"><label class="search">Find a service<input id="search" type="search" placeholder="Search by name, website or topic"></label>
+<label>Category<select id="category"><option value="">All categories</option></select></label>
+<label>Coverage<select id="status"><option value="">All statuses</option><option>Reviewed</option><option>Needs review</option><option>Recheck due</option><option>Not covered</option><option>Open to adopt</option></select></label></div>
+<div class="line"><h2 id="count" aria-live="polite"></h2><button class="plain" id="reset">Clear filters</button></div>
+<div class="table"><div class="row head"><span>Service</span><span>Category</span><span>Coverage</span><span>Maintainer</span><span></span></div>
+<div id="rows"></div></div></section></div>
+<section id="profile" hidden></section>
+<section id="people" class="panel">
+<p class="eyebrow">Community</p><h2>Help keep the directory current</h2>
+<p>Check a source, translate an explanation or adopt a service. Public credit is optional.</p>
+<div id="credits"></div>
+<div class="actions"><a href="https://github.com/rolfe099-sketch/Before-You-Agree/graphs/contributors">Code contributors ↗</a>
+<a href="https://github.com/rolfe099-sketch/Before-You-Agree/issues?q=is%3Aissue+is%3Aopen+%22Coverage%22">Coverage requests ↗</a>
+<a href="https://github.com/rolfe099-sketch/Before-You-Agree/pulls?q=is%3Apr+is%3Amerged">Merged contributions ↗</a>
+<button id="stats" class="outline" hidden>Load GitHub activity</button></div>
+<div id="activity" aria-live="polite"></div></section>
+<footer><img src="mark.svg" alt="" width="22">Before You Agree · Open source
+<a href="https://github.com/rolfe099-sketch/Before-You-Agree/blob/main/PRIVACY.md">Privacy</a>
+<a href="https://github.com/rolfe099-sketch/Before-You-Agree/blob/main/docs/ACCURACY.md">Test results</a>
+<a href="https://github.com/rolfe099-sketch/Before-You-Agree#readme">Get the extension ↗</a></footer>
+</main>
+<dialog aria-labelledby="heading"><div class="line"><h2 id="heading">Contribute</h2><button class="plain" id="close" aria-label="Close">✕</button></div>
+<p>Use public policy wording only. Never paste account details, emails, screenshots, personal information or private links.</p>
+<form id="draft" autocomplete="off">
+<div class="fields"><label>Contribution<select name="mode" id="mode"><option>New finding</option><option>Verify evidence</option><option>Correction</option><option>Adopt service</option><option>Coverage request</option><option>Translation</option></select></label>
+<label id="serviceLabel">Service<select name="service" id="service"></select></label></div>
+<div id="inputs"></div>
+<button>Preview contribution →</button>
+</form>
+<section id="preview" hidden><h3>Check your draft</h3>
+<textarea id="result" rows="9" readonly aria-label="Preview"></textarea>
+<p>Copy your draft and open GitHub. Only the title goes in the link. Paste the draft into a new public discussion and review it before submitting. Your GitHub username and submission will be public.</p>
+<div class="actions"><button id="copy">Copy draft</button><a id="issue" data-path="/discussions/new?category=ideas&amp;title=" target="_blank" rel="noopener noreferrer">Open GitHub discussion ↗</a><button class="plain" id="edit">Edit draft</button></div>
+<p id="copied" role="status"></p></section></dialog>
+</body></html>
