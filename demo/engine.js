@@ -54,8 +54,9 @@ globalThis.Policy = (() => {
   const explicitChargePrice = /\bcharge[ds]?\s+(?:you\s+)?(?:\p{Sc}\s*\d|(?:USD|EUR|NOK|GBP|CAD|AUD|COP)\s*\d|\d+(?:[.,]\d+)?\s*(?:kr|USD|EUR|NOK|GBP|CAD|AUD|COP|dollars?|euros?)\b|(?:an?\s+)?(?:[\p{L}-]+\s+){0,3}fees?\b|(?:your|the|a)\s+(?:(?:credit|debit|payment)\s+)?card\b)/iu
   const legalCharge = /\bcharged with\b.{0,55}\b(?:crimes?|offen[cs]es?|felon(?:y|ies)|misdemeanou?rs?)\b|\b(?:criminal|felony|criminal offence) charges?\b|\bcharged\b.{0,35}\b(?:prosecutors?|indictment)\b/i
   const electricCharge = /\b(?:battery|batteries|charger|electric vehicle|power bank|electric(?:al)? charge)\b|\b(?:devices?|cells?)\b.{0,35}\b(?:charges? overnight|charged (?:automatically )?(?:every night|overnight)|hold(?:s)? an? electric charge)\b/i
+  const modelImprovement = /\b(?:improv\w*|develop\w*)\b.{0,60}\blanguage models?\b|\b(?:forbedr|videreutvikl)\w*.{0,60}\bspråkmodell(?:en|er|ene)?\b/iu
   const extraPatterns = {
-    ai:/\b(?:improv\w*|train\w*|develop\w*)\b.{0,60}\blanguage models?\b/i,
+    ai:[modelImprovement,/\btrain(?:ing|s|ed)?\b.{0,60}\blanguage models?\b/i,/\btren(?:e|er|te|ing)\b.{0,60}\bspråkmodell(?:en|er|ene)?\b/iu],
     sharing:[partnerUse, /\bthird part(?:y|ies)\b.{0,55}\b(?:data|information)\b.{0,65}\bshare it\b|\bshare your payment credentials?\b|dele personopplysningene dine med/i],
     retention:[backupPeriod,noStorage], rights:lastingRights, security:safeguard,
     billing:[deadline, recurringBilling]
@@ -96,12 +97,24 @@ globalThis.Policy = (() => {
       .map(s => s.trim().replace(/\s+/g, ' ')).filter(Boolean)
   }
 
+  // Improving a language model does not establish a training method or consent.
+  // Use a neutral title and prompt unless the quoted wording mentions training.
+  const trainingMention = /\btrain(?:ing|s|ed)?\b(?!\s+(?:tickets?|stations?|journeys?|rides?)\b)|\btren(?:e|er|te|ing)\b|modelltrening/iu
+  function neutralAI(item, quotes) {
+    if (item.id!=='ai' || !quotes.some(q=>modelImprovement.test(q))) return item
+    if (quotes.some(q=>trainingMention.test(q))) {
+      const training=topics.find(t=>t.id==='ai')
+      return {...item,name:training.name,help:training.help}
+    }
+    return {...item,name:byaText('aiTopic'),help:byaText('checkModelImprovement')}
+  }
+
   function find(text, priorities = []) {
     const lines = clauses(text)
-    return topics.map(topic => ({
-      ...topic, pinned: priorities.includes(topic.id),
-      quotes: lines.filter(line => matchesTopic(topic,line))
-    })).filter(t => t.quotes.length).sort((a, b) => Number(b.pinned) - Number(a.pinned))
+    return topics.map(topic => {
+      const quotes = lines.filter(line => matchesTopic(topic,line))
+      return {...neutralAI(topic,quotes), pinned: priorities.includes(topic.id), quotes}
+    }).filter(t => t.quotes.length).sort((a, b) => Number(b.pinned) - Number(a.pinned))
   }
 
   // Count duplicates. A move does not count as a textual change.
@@ -134,7 +147,11 @@ globalThis.Policy = (() => {
         for (const match of matches) group.tags.add(match.id)
       }
     }
-    return { added, removed, groups: [...groups.values()].flatMap(pairFigures).sort((a, b) =>
+    const paired = [...groups.values()].flatMap(pairFigures)
+    for (const g of paired) {
+      if (g.id==='ai') g.name=neutralAI(g,[...g.before,...g.after]).name
+    }
+    return { added, removed, groups: paired.sort((a, b) =>
       Number(b.pinned) - Number(a.pinned) || Number(a.id === 'other') - Number(b.id === 'other')) }
   }
 
@@ -413,7 +430,7 @@ globalThis.Policy = (() => {
   // never infer permission, safety or whether a statement is affirmative.
   const evidence = {
     sharing:/\b(?:sell(?:ing)?|sold|refuse to share|share anonymous|disclose your|share your|share personal)\b|deler (?:dine|person)|selger (?:aldri |ikke )?data/i,
-    ai:/\btrain(?:ing)?\b|language models?|trene|modelltrening/i,
+    ai:/\btrain(?:ing)?\b|language models?|språkmodell|trene|modelltrening/i,
     retention:/as long as (?:necessary|needed)|(?:delete|retain).{0,80}(?:obligations|legal claims)|(?:\d+|to|tre|seks|tolv) (?:dager|timer|år|måneder)/i,
     rights:lastingRights,
     billing:/renew|recur|rolls? over|forny|before.{0,30}charge/i,
@@ -467,7 +484,10 @@ globalThis.Policy = (() => {
       result.push({id:t.id, name:t.name, summary:takeaway(t,quote), quote, help:t.help,position:positions.get(quote)})
     }
     result.sort((a,b)=>pinned(b.id)-pinned(a.id))
-    return result.slice(0,limit).map(item=>PlainLanguage.present(withContext(item,lines,offsets)))
+    return result.slice(0,limit).map(item=>{
+      const linked = withContext(item,lines,offsets)
+      return PlainLanguage.present(neutralAI(linked,[linked.quote]))
+    })
   }
 
   // Keep visitor examples attached to their heading. A provider's separate
@@ -547,22 +567,20 @@ globalThis.Policy = (() => {
     const lines = clauses(email)
     const exact = new Set(lines.map(normalize))
     if (group.after.length && group.after.every(s => exact.has(normalize(s)))) return byaText('newWordingAlsoAppearsInThe')
+    // Only a complete wording match clears the warning. Agreement on a
+    // topic or number cannot establish the same purpose, scope or exception.
+    result.missing = true
+    if (!group.after.length) return byaText('emailRemoval')
+    if (group.before.some(s=>exact.has(normalize(s)))) return byaText('emailPrevious')
+    if (group.after.some(s=>exact.has(normalize(s)))) return byaText('emailPartial')
     const topics = topicsForGroup(group)
     const related = lines.filter(s => topics.some(t => matchesTopic(t,s)))
-    if (!related.length) {
-      result.missing = true
-      return byaText('emailMissing',group.name)
-    }
+    if (!related.length) return byaText('emailMissing',group.name)
     const amounts = new RegExp(money.source+'|'+/\b\d+(?:[.,]\d+)?\s*(?:days?|hours?|weeks?|months?|years?|timer|dager|uker|måneder|år)(?!\p{L})/.source,'giu')
     const values = group.after.join(' ').match(amounts) || []
     const found = new Set((related.join(' ').match(amounts)||[]).map(normalize))
     const missing = values.filter(v => !found.has(normalize(v)))
-    if (missing.length) {
-      result.missing = true
-      return byaText('emailFigures',missing.slice(0,3).join(', '))
-    }
-    // Overlap alone cannot establish the same subject, scope or condition.
-    if (values.length) result.missing = true
+    if (missing.length) return byaText('emailFigures',[...new Set(missing)].slice(0,3).join(', '))
     return values.length ? byaText('topicAndFiguresAppearInThe') :
       byaText('relatedTopicOnlyCheckWhetherThe')
   }
