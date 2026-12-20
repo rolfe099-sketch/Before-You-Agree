@@ -34,6 +34,14 @@ def run():
             page.screenshot(path=ROOT/f'build/directory-{width}.png')
             assert page.locator('#rows a').count() >= 25
             assert page.evaluate('document.body.scrollWidth<=innerWidth')
+            page.click('.filter[value="Needs review"]')
+            assert page.locator('#rows a').count() == page.locator('#rows a .pill',has_text='Needs review').count()
+            page.select_option('#owner','open')
+            page.click('#reset')
+            assert page.input_value('#owner') == ''
+            page.fill('#search','no-service-matches-this-test')
+            page.click('.empty button')
+            assert page.locator('#rows a').count() >= 25
             page.fill('#search','netflix')
             page.click('#rows a')
             assert page.url.endswith('/pages/services/netflix/')

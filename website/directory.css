@@ -8,33 +8,44 @@ button.plain:hover{text-decoration:underline}button.outline{background:white;bor
 button.outline:hover,.row:hover:not(.head){background:#f0f5ff}
 :focus-visible{outline:3px solid #508bed;outline-offset:3px}
 .wrap{width:min(1090px,92%);margin:auto}
-header{background:white;border-bottom:1px solid #dbe1ed}
-header .wrap,.brand,nav,.actions,.line,footer,.bar,.fields{display:flex;align-items:center;flex-wrap:wrap;gap:16px}
-header .wrap,.line{justify-content:space-between}
-.brand{font-size:20px;letter-spacing:-.6px;gap:11px;font-weight:700;color:#10233d}
-nav{gap:26px}nav a{color:#384a63;padding:24px 0;border-bottom:3px solid transparent}
-nav [aria-current]{border-color:#085dd2;color:#114ea5}
-.hero{display:grid;grid-template-columns:1.6fr 1fr;gap:35px;align-items:center;margin:48px 0}
-h1{font-size:clamp(34px,4vw,50px);line-height:1.08;letter-spacing:-.045em;margin:8px 0 14px}
-h2{font-size:21px;letter-spacing:-.4px;margin:0}p{color:#415572;margin:8px 0 18px}
-.eyebrow,.head{font-size:12px;letter-spacing:1.35px;text-transform:uppercase;color:#215da8;font-weight:650}
-aside,.panel,.table,dialog{background:white;border:1px solid #d6dfec;border-radius:16px}
-aside,.panel,dialog{padding:25px}aside{background:#eaf1fd;border-color:#d1def4}
-#metrics{display:flex;gap:26px;margin:13px 0 16px}#metrics b{display:block;font-size:26px;line-height:1.2}
-#track{display:flex;gap:4px;height:9px;margin-bottom:16px}
-#track i{border-radius:2px;flex:1;background:#c1d1eb}
-#track .pending{background:#c57c17}#track .ok{background:#13806b}
+header{background:#16283e;color:white}
+header .wrap,.brand,nav,.actions,.line,footer,.bar,.fields,.hero{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+header .wrap,.hero,.line{justify-content:space-between}
+header a{color:white}header img{width:28px;height:28px}
+.brand{font-size:17px;letter-spacing:-.35px;gap:10px;font-weight:650}
+nav{gap:26px}nav a{font-size:14px;color:#d8e3ed;padding:17px 0 14px;border-bottom:3px solid transparent}
+nav [aria-current]{border-color:#71aeff;color:white}
+.hero{margin:32px 0 22px}
+h1{font-size:30px;line-height:1.22;letter-spacing:-.7px;font-weight:600;margin:0 0 5px}
+h2{font-size:20px;font-weight:600;margin:0}p{color:#415572;margin:8px 0 18px}
+.hero p{margin:0;font-size:15px}
+.eyebrow{font-size:13px;color:#215da8;font-weight:600}
+.panel,.table,dialog{background:white;border:1px solid #cfd7e1;border-radius:5px}
+.panel,dialog{padding:24px}
+button,select,input,textarea{font-size:14px;border-radius:4px;padding:8px 13px}
+#metrics{display:flex;gap:20px;border-bottom:1px solid #ccd6e0;flex-wrap:wrap}
+button.filter{color:#44576c;background:transparent;padding:10px 2px;border:0;border-bottom:3px solid transparent;border-radius:0}
+.filter span{background:#e5ebf2;border-radius:4px;padding:1px 6px;margin-left:7px;font-size:13px}
+button.filter:hover,.filter[aria-pressed=true]{color:#104fad;border-color:currentColor}
+.filter[aria-pressed=true] span{background:#dceaff}
+.bar{margin:19px 0;align-items:flex-end}
+.bar button{margin-bottom:5px}
 small,.muted,footer{font-size:14px;color:#465977}
 label{display:block;font-size:14px;color:#314969;font-weight:600}
 input,select,textarea{display:block;width:100%;margin-top:5px;color:#182d48;background:white;font-weight:400;font-size:16px;border:1px solid #bdcadd}
 .search{flex:1;min-width:220px}.bar select{min-width:198px}
-.line{margin:22px 0 12px}.table{overflow:hidden}
-.row{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr 20px;align-items:center;gap:12px;padding:15px 22px;color:#344b68;font-weight:400}
-.row+.row,.table #rows .row{border-top:1px solid #e0e5ee}.row:hover{text-decoration:none}
-.head{background:#f9fbff;font-size:12px;font-weight:600}.row strong,.row small{display:block}
-.row strong{color:#162740;font-size:17px}.row small{font-size:13px}
-.pill{display:inline-block;padding:4px 10px;border-radius:20px;font-size:13px;font-weight:600;background:#edf1f7;color:#465977;width:fit-content}
-.pending{background:#fff2d6;color:#855109}.ok{background:#ddf5ee;color:#00644f}
+.line{margin:18px 0 10px;gap:6px}.table{overflow:hidden}
+#count{font-size:15px}.line small{font-size:13px}
+.row{display:grid;grid-template-columns:1.45fr 1fr 1fr 1fr 1fr 12px;align-items:center;gap:10px;padding:11px 18px;color:#364960;font-size:14px;font-weight:400}
+.table #rows .row{border-top:1px solid #dee4eb}.row:hover{text-decoration:none}
+.head{background:#edf1f6;font-size:13px;font-weight:600}.row strong,.row small{display:block}
+.row strong{color:#144f9e;font-size:15px;font-weight:600}.row small{font-size:13px}
+.documents{text-transform:capitalize}.captured{font-variant-numeric:tabular-nums}
+.arrow{font-size:22px;color:#546980}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:#506074}
+.pill:before{content:'';width:7px;height:7px;background:#93a1b2;border-radius:50%}
+.pending{color:#805008}.pending:before{background:#d68811}.ok{color:#00644f}.ok:before{background:#13806b}
+.empty{padding:28px;text-align:center}
 .panel{margin:24px 0;overflow-wrap:anywhere}#profile{margin:35px 0}#profile h1{margin:22px 0 8px}
 blockquote{margin:14px 0;padding:12px 18px;border-left:3px solid #7aa4e8;background:#f5f8fc;overflow-wrap:anywhere}
 footer{padding:10px 0 40px}footer img{margin-right:-8px}
@@ -44,4 +55,4 @@ dialog::backdrop{background:#0c1e3c88}dialog .line{margin-top:0}
 textarea{resize:vertical}#result{font:14px/1.5 monospace}#activity{margin-top:15px}
 [hidden]{display:none!important}
 @media(max-width:780px){.hero{grid-template-columns:1fr;margin:26px 0;gap:22px}.row{grid-template-columns:1.3fr 1fr;padding:15px}.head,.arrow{display:none}
-.bar label{flex:1;min-width:140px}.bar .search{flex-basis:100%}.bar select{min-width:0}.brand{margin-top:16px}nav{gap:16px}nav a{padding:8px 0}header .wrap{gap:6px}.actions{gap:10px}button{padding:9px 11px}aside,.panel,dialog{padding:18px}#metrics{gap:14px}.row,.fields{overflow-wrap:anywhere}footer{gap:10px}#track{gap:2px}}
+.bar label{flex:1;min-width:140px}.bar .search{flex-basis:100%}.bar select{min-width:0}.brand{margin-top:16px}nav{gap:16px}nav a{padding:8px 0}header .wrap{gap:6px}.actions{gap:10px}button{padding:9px 11px} .panel,dialog{padding:18px}#metrics{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.filter{text-align:left}.row .pill{grid-column:2;grid-row:1}.row .documents{display:none}.captured{text-align:right}.bar button{margin:0}.hero{margin:22px 0}.hero h1{font-size:26px}.row,.fields{overflow-wrap:anywhere}footer{gap:10px}}
