@@ -551,6 +551,14 @@
     "message": "AI training",
     "description": "Shown in engine.js."
   },
+  "aiTopic": {
+    "message": "AI",
+    "description": "Title for wording about improving language models that does not mention training. Shown in engine.js."
+  },
+  "checkModelImprovement": {
+    "message": "Check which content this covers and any limits. Look for a separate explanation of how models are improved and what choices you have.",
+    "description": "Shown with aiTopic. Must not imply training, permission or consent."
+  },
   "canTheyUseYourWorkTo": {
     "message": "Can they use your work to train models? Look for an opt-out and limits on private content.",
     "description": "Shown in engine.js."
