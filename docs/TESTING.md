@@ -47,6 +47,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory tests/fixtures
 7. Open http://127.0.0.1:8000/consent.html with the same grant. Before clicking anything, check that **Godta alle** explains optional traffic measurement and site improvements. **Innstillinger** should suggest checking for necessary-only controls. Open **Personvernerklæring**. The dialog should lead the card, then update as visitor examples load. Check the original wording and the toolbar popup. Close the dialog and confirm the cookie explanation returns.
 8. Revoke the grant and reload. Automatic cards should stop. Open the toolbar to review the current page. Preview Everywhere without approving it. Check that the current access badge still says On demand.
 9. Paste fictional licence text with separate headings such as “Cloud app · Billing” and “Free scanner · Liability”. Check the section filter and source jumps. Third-party component headings alone should never yield data sharing.
+10. Open [the combined decision fixture](http://127.0.0.1:8000/decisions.html). Check that the card explains the two buttons, the required signup confirmation and the unread links. The footer preferences link should never replace the banner. The automated checks then insert three controls into an existing open shadow root, remove the restrictive choice and show a titled frame. Expect a warning about the unread frame without any content from inside it.
 
 ## Optional browser integration tests
 

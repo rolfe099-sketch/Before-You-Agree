@@ -2,7 +2,7 @@
 ;(() => {
   const api = globalThis.browser || chrome
   if (globalThis.beforeYouAgree) return
-  const automatic = !globalThis.byaManual
+  let automatic = !globalThis.byaManual, settle, lastPrompt = -Infinity
   let host, root, body, timer, previous, dismissed, anchor, active
   let bundle, folded = false, manualSize = false
   const node = (tag, text) => {
@@ -22,20 +22,26 @@
   function place() {
     if (!host?.isConnected) return
     const r = anchor?.getBoundingClientRect()
+    // A centered consent dialog can leave just under one card width on
+    // either side. Fit the margin before shortening the visible summary.
+    const side = r && Math.floor(Math.max(r.left,innerWidth-r.right))-27
+    const width = side>=224 && side<324 ? side : 324
+    host.style.setProperty('width','min('+width+'px,calc(100vw - 24px))','important')
     const w = host.offsetWidth
     const beside = r && (r.right + w + 26 <= innerWidth || r.left >= w + 26)
+    if (beside && folded && !manualSize) return fold(false)
     const space = r && !beside ? Math.max(r.top,innerHeight-r.bottom) : 0
-    body.style.maxHeight = !manualSize && space >= 190 && space < innerHeight * .58 + 80 ?
+    body.style.maxHeight = !manualSize && space >= 340 && space < innerHeight * .58 + 80 ?
       Math.floor(space - 82)+'px' : ''
     const h = host.offsetHeight
     const right = innerWidth - w - 14
     let x = right, y = 14
     if (r) {
       if (r.right + w + 26 <= innerWidth) {
-        x = r.right + 12
+        x = active.banner && active.signup ? right : r.right + 12
         y = r.top
       } else if (r.left >= w + 26) {
-        x = r.left - w - 12
+        x = active.banner && active.signup ? 14 : r.left - w - 12
         y = r.top
       } else if (r.top > h + 24) y = r.top - h - 10
       else if (r.bottom + h + 24 < innerHeight) y = r.bottom + 10
@@ -100,17 +106,29 @@
     const dialog = anchor?.closest('dialog:modal')
     ;(dialog || document.documentElement).append(host)
     resize.observe(host)
-    if (page.policyDialog || page.policy && !page.banner) {
+    if (anchor) resize.observe(anchor)
+    function showPolicy() {
       const doc = page.policyDialog ? page.document : scanPage()?.document
       body.append(node('h2',doc?.title || byaText('policyFound')))
-      const items = doc && (page.policyDialog ? Policy.dialogHighlights(doc.text) : Policy.highlights(doc.text))
+      const priority = doc?.kind==='Terms' ? ['billing'] : ['choices']
+      const items = doc && (page.policyDialog ? Policy.dialogHighlights(doc.text) :
+        page.banner || page.embedded ? Policy.highlights(doc.text,priority,1) : Policy.highlights(doc.text))
+      if (doc?.kind==='Privacy' && !page.policyDialog) {
+        const control = Policy.clauses(doc.text).find(s=>/^(?:[\d.]+ )?(?:rett til å trekke tilbake samtykke|(?:your )?right to withdraw consent)$/i.test(s))
+        if (control) body.append(node('small',byaText('policyConsentSection',control)))
+      }
       if (items?.length) {
-        for (const item of items) showHighlight(body,item)
-      } else body.append(node('p',byaText('noClearHighlightsCheckTheOriginal')))
+        for (const item of items) {
+          showHighlight(body,item)
+          if (item.id==='billing' && /renew|automatically|forny|automatisk/i.test(item.quote)) body.append(node('small',byaText('billingCheck')))
+        }
+      } else body.append(node('p',byaText(doc?.kind==='Privacy' ? 'policyCheck' : 'noClearHighlightsCheckTheOriginal')))
       body.append(node('small',byaText(page.policyDialog ? 'visitorScope' : 'visibleWordingOnlyUseTheToolbar')))
-      if (page.banner) body.append(node('hr',''))
     }
+    if (page.policyDialog) showPolicy()
+    if (page.embedded) body.append(node('p',byaText('cookieFrame')))
     if (page.banner) {
+      if (page.policyDialog) body.append(node('hr',''))
       const {text} = page.banner
       body.append(node('h2',byaText('cookieChoices')))
       const {choices,purpose} = Policy.cookieSummary(page.banner)
@@ -118,24 +136,25 @@
       for (const c of choices) {
         if (!c.button) continue
         const p = node('p','')
-        p.append(node('b',c.button+' · '), c.plain || c.evidence[0] || (c.name === 'Settings' ? byaText('cookieSettingsGuide') : byaText('effectUnclearFromThisBanner')))
+        p.append(node('b',c.button+' · '), c.plain || c.evidence[0] || c.guide)
         body.append(p)
       }
-      if (!choices[1].button) body.append(node('p',byaText('cookieNoReject')))
+      if (!choices[1].button) body.append(node('small',byaText('cookieNoReject')))
       body.append(node('small',byaText('bannerWordingOnlyTrackingIsntVerified')))
       evidence(body,byaText('bannerText'),text)
     }
+    if (page.policy && !page.policyDialog) showPolicy()
     if (page.signup && (page.notice || page.links.length || page.checkedMarketing)) {
-      if (page.banner) body.append(node('hr',''))
       body.append(node('h2',byaText('beforeYouContinue')))
       for (const s of Agreements.signup(page)) body.append(node('p',s))
+      if (page.links.length) body.append(node('small',byaText('linkedDocumentsHaventBeenRead')))
       if (page.notice) evidence(body,byaText('originalNotice'),page.notice)
       if (page.links.length) {
         for (const link of page.links) body.append(node('small',link.name+' · '+link.host+
           (Agreements.eligible(link.url,location.origin) ? '' : ' · '+byaText('openSeparately'))))
         const eligible = page.links.filter(l=>Agreements.eligible(l.url,location.origin))
-        const info = node('small',byaText('linkedDocumentsHaventBeenRead') + ' ' + (eligible.length ?
-          byaText('reviewRequestsPublicTextFromThisAlt') : byaText('openTheseLinksSeparatelyToCheck')))
+        const info = node('small',eligible.length ?
+          byaText('reviewRequestsPublicTextFromThisAlt') : byaText('openTheseLinksSeparatelyToCheck'))
         body.append(info)
         if (eligible.length) {
           const review = button(byaText(eligible.length===1?'agreementSingle':'agreementPlural',eligible.length),()=>readLinks(page))
@@ -208,8 +227,10 @@
     if (sender.id === api.runtime.id && msg.checkAccess && automatic) {
       api.runtime.sendMessage({checkScanner:true}).catch(()=>false).then(allowed=>{
         if (!allowed) {
+          automatic = false
           observer.disconnect()
           document.removeEventListener('change',schedule,true)
+          clearTimeout(settle)
           clearTimeout(timer)
           clear()
         }
@@ -218,15 +239,19 @@
     if (sender.id === api.runtime.id && bundle && msg.bundle === bundle.id) reply(bundle.docs)
   })
   function check(force=false) {
+    clearTimeout(timer)
     timer = null
+    if (!automatic && !force) return
     if (!api.runtime.id) { observer.disconnect();clear();return }
-    const page = scanPage('inline')
-    if (!page || !(page.banner || page.policy || page.signup && (page.notice || page.links.length || page.checkedMarketing))) {
+    observer.disconnect()
+    if (automatic) observe(document.documentElement)
+    const page = scanPage('inline',automatic ? observe : undefined)
+    if (!page || !(page.banner || page.embedded || page.policy || page.signup && (page.notice || page.links.length || page.checkedMarketing))) {
       previous = dismissed = null
       clear()
       return
     }
-    const key = JSON.stringify([page.banner,page.notice,page.links,page.checkedMarketing,page.policy,page.policyIdentity,page.document?.text])
+    const key = JSON.stringify([page.banner,page.embedded,page.notice,page.requiredAgreement,page.links,page.checkedMarketing,page.policy,page.policyIdentity,page.document?.text])
     if (!force && key === dismissed) return
     if (!force && key === previous && host?.isConnected && page.anchor === anchor) {
       place()
@@ -240,15 +265,34 @@
   function schedule() {
     if (!timer) timer = setTimeout(check,450)
   }
+  function newPrompt(el) {
+    if (el.nodeType!==1 || el===host) return false
+    if (el.matches('dialog,[role="dialog"],[role="alertdialog"]') ||
+        /cookie|consent|samtykke|informasjonskaps/i.test(el.id+' '+el.getAttribute('class'))) return true
+    const button = el.matches('button') ? el : el.querySelector('button')
+    return button && /^(?:accept|reject|godta|avvis|personali[sz]e cookies)\b/i.test(button.textContent.trim())
+  }
   const observer = new MutationObserver(changes=>{
-    if (changes.some(m=>m.target !== host)) schedule()
+    // Give a newly inserted consent prompt priority over ordinary layout
+    // changes. Coalesce the batch without resetting the timer on every edit.
+    if (!active?.banner && performance.now()-lastPrompt>1000 && changes.slice(0,16).some(m=>
+        m.type==='childList' && Array.from(m.addedNodes).slice(0,12).some(newPrompt))) {
+      lastPrompt = performance.now()
+      clearTimeout(timer)
+      timer = setTimeout(check,75)
+    } else if (changes.some(m=>m.target !== host)) schedule()
   })
+  function observe(tree) {
+    observer.observe(tree,{subtree:true,childList:true,attributes:true,characterData:true,
+      attributeFilter:['open','hidden','aria-hidden','class','style','href','title','required','aria-required']})
+  }
   globalThis.beforeYouAgree = () => check(true)
   if (automatic) {
-    observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,characterData:true,
-      attributeFilter:['open','hidden','aria-hidden','class','style','href']})
     document.addEventListener('change',schedule,true)
     check()
+    // Attaching a shadow root to an existing host emits no mutation in
+    // the light DOM. Make one bounded follow-up during page startup.
+    settle = setTimeout(schedule,1800)
   }
   window.addEventListener('resize',()=>{
     if (host && folded && !manualSize) fold(false)

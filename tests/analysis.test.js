@@ -4,6 +4,15 @@ const assert = require('node:assert/strict')
 require('../extension/engine.js')
 require('../extension/agreements.js')
 
+test('a read-and-agree statement requires separate evidence before calling it mandatory',()=>{
+  const notice='I have read and agree to Fieldnotes’ Terms of Service and Privacy Policy.'
+  const links=[{name:'Terms of Service'},{name:'Privacy Policy'}]
+  assert.match(Agreements.signup({notice,links})[0],/asked to confirm/)
+  assert.match(Agreements.signup({notice,links,requiredAgreement:true})[0],/must confirm/)
+  const negative=notice.replace('agree','do not agree')
+  assert.deepEqual(Agreements.signup({notice:negative,links,requiredAgreement:true}),[negative])
+})
+
 const from = 'We do not use your private uploads to train AI models.'
 const to = from.replace('do not ','')
 const change = (a,b)=>Policy.diff(a,b).groups[0]

@@ -1739,6 +1739,102 @@
     "message": "Related wording",
     "description": "Another sentence that clarifies the original passage."
   },
+  "cookieOptionalYes": {
+    "message": "Allows non-essential cookies for these uses.",
+    "description": "Consent explicitly linked to Accept."
+  },
+  "cookieOptionalNo": {
+    "message": "Declines non-essential cookies for these uses.",
+    "description": "Refusal explicitly linked to Reject."
+  },
+  "cookieNecessaryGuide": {
+    "message": "The narrowest label. Check what counts as necessary.",
+    "description": "Necessary consent label without verified behavior."
+  },
+  "cookieSelectedGuide": {
+    "message": "Check which categories are already selected.",
+    "description": "Selected consent categories."
+  },
+  "cookieAllGuide": {
+    "message": "Covers all listed categories. Check for optional uses.",
+    "description": "Scope suggested by an accept-all label."
+  },
+  "cookieConsentGuide": {
+    "message": "Signals consent. Check which purposes are included.",
+    "description": "Scope of consent not explicitly stated."
+  },
+  "cookieDeclineGuide": {
+    "message": "Signals refusal. Check which uses continue.",
+    "description": "Scope of refusal not explicitly stated."
+  },
+  "cookieServiceAds": {
+    "message": "The site and third parties use cookies to run, secure and improve the service, measure use and target ads here and elsewhere.",
+    "description": "Purposes including off-site ads."
+  },
+  "cookieBrowsingAds": {
+    "message": "The site and third parties collect browsing activity for analytics, tailored services and personalized ads.",
+    "description": "Purposes involving browsing activity."
+  },
+  "cookieMessages": {
+    "message": "Cookies remember settings, measure traffic and track your activity to improve services and tailor messages.",
+    "description": "Settings, measurement and personalization."
+  },
+  "cookieOffsiteAds": {
+    "message": "Cookies help improve the site and let it and third parties tailor content and ads here and elsewhere.",
+    "description": "Off-site personalized advertising."
+  },
+  "cookieSocialAds": {
+    "message": "The site and its partners collect information to tailor content and ads, measure traffic and enable social features.",
+    "description": "Personalization, analytics and social features."
+  },
+  "cookieUsage": {
+    "message": "The site uses its own and third-party cookies to improve the experience and learn about your activity and interests.",
+    "description": "Usage patterns and interests."
+  },
+  "cookiePartners": {
+    "message": "The site and $1 partners store or read device data such as unique IDs. Personalized ads are listed.",
+    "description": "The number of partners is $1."
+  },
+  "cookieFrame": {
+    "message": "Cookie settings are in a separate frame. I can’t read its choices. Check for optional uses and a reject button inside it.",
+    "description": "Frame title only. No access to frame contents."
+  },
+  "agreementRequired": {
+    "message": "To continue, you must confirm you’ve read and agree to both the terms and the privacy policy.",
+    "description": "Explicitly required checkbox."
+  },
+  "agreementConfirm": {
+    "message": "You’re asked to confirm you’ve read and agree to both the terms and the privacy policy.",
+    "description": "Consent wording with no confirmed requirement."
+  },
+  "policyCheck": {
+    "message": "No clear highlights. Check the policy for data uses, retention and how to withdraw consent.",
+    "description": "Privacy notice without reliable highlights."
+  },
+  "billingCheck": {
+    "message": "Check how to cancel and when the next charge is due.",
+    "description": "Follow-up for recurring payments."
+  },
+  "cookieStore": {
+    "message": "Site and partner cookies keep the site running and measure use. With consent, they tailor content and marketing.",
+    "description": "Consent for personalization."
+  },
+  "cookieOptionalList": {
+    "message": "Some cookies are optional. The site lists visitor analytics, personalization, marketing and social media.",
+    "description": "Mixed required and optional purposes."
+  },
+  "cookieUsageAds": {
+    "message": "The site uses cookies to learn about your activity and interests. It and third parties use this for relevant ads and analytics.",
+    "description": "Usage and interests with explicit third-party advertising and analysis."
+  },
+  "cookieObjectGuide": {
+    "message": "Check for a separate objection to uses based on legitimate interest.",
+    "description": "Prompt when an objection to legitimate interest is mentioned."
+  },
+  "policyConsentSection": {
+    "message": "To check how to withdraw consent, look for “$1”.",
+    "description": "Names a visible policy section without inferring that a right applies."
+  },
   "effectiveLabel": {
     "message": "effective",
     "description": "effective label. "

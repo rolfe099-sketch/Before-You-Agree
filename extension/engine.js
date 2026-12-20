@@ -152,36 +152,65 @@ globalThis.Policy = (() => {
 
   function cookies(text, buttons) {
     const lines = clauses(text)
-    const necessary = /(?:necessary|essential|required)(?: cookies)? only|only (?:strictly )?(?:necessary|essential|required)|kun nødvendige/i
-    const decline = /reject|decline|avvis|do not accept|refuse|deny all/i
-    const accept = /\baccept\b|allow all|godta|tillat/i
-    const settings = /settings|manage|options|customi[sz]e|preferenc|innstillinger|tilpass|valg/i
+    const necessary = /(?:necessary|essential|required)(?: cookies)? only|only (?:strictly )?(?:necessary|essential|required)|(?:kun|bare) nødvendige|^(?:accept (?:strictly )?(?:necessary|essential|required)(?: cookies)?|godta nødvendige(?: informasjonskapsler)?)$/i
+    const decline = /\b(?:reject|decline|avvis|avslå|do not accept|refuse|deny all)(?!\p{L})/iu
+    const accept = /\b(?:accept|allow all|godta|tillat)\b/i
+    const settings = /\b(?:settings|manage|preferences?|innstillinger|tilpass|valg)\b|innstillinger$|^(?:options|customi[sz]e|personali[sz]e cookies)$/i
+    const selected = /^(?:accept selected(?: cookies)?|godta valgte(?: informasjonskapsler)?|lagre innstillingene|lagre innstillinger|save (?:my )?(?:selection|preferences))$/i
     function choice(s) {
       if (decline.test(s) || necessary.test(s)) return 'Decline'
-      if (settings.test(s)) return 'Settings'
+      if (selected.test(s)) return 'Selected'
       if (accept.test(s)) return 'Accept'
+      if (settings.test(s)) return 'Settings'
     }
-    const choices = ['Accept','Decline','Settings'].map(name => {
+    const labels = new Set(buttons.map(s=>s.toLowerCase()))
+    const prose = lines.filter(s=>!labels.has(s.toLowerCase()))
+    const names = ['Accept','Decline','Settings']
+    if (buttons.some(b=>selected.test(b))) names.push('Selected')
+    const choices = names.map(name => {
       const evidence = []
+      const button = buttons.find(b => choice(b)===name)
+      if (name==='Selected') return {name,button,evidence}
       for (const [i,line] of lines.entries()) {
-        if (buttons.includes(line) || choice(line)!==name || line.length<=20) continue
+        if (labels.has(line.toLowerCase()) || choice(line)!==name || line.length<=20) continue
         if (accept.test(line) && decline.test(line) && !/do not accept/i.test(line)) continue
+        if (name==='Settings' && !/\b(?:select|change|update|choose|manage|click|visit|velg|endre|klikk|tilpass)\b/i.test(line)) continue
+        if (name==='Accept' && /\b(?:accept or manage|accept or customi[sz]e)\b/i.test(line)) continue
         const next = lines[i+1]
+        if (/^(?:if you choose [“"]?accept all[”"]? we['’]ll also use cookies to|if you accept all,? we also use cookies to):$/i.test(line)) {
+          const list = []
+          for (const item of lines.slice(i+1,i+5)) {
+            if (choice(item) || labels.has(item.toLowerCase()) || item.length>160) break
+            list.push(item)
+          }
+          if (list.length) evidence.push(line+' '+list.join(' · '))
+          continue
+        }
         // Never use another control's explanation to describe this choice.
         const linked = next && !buttons.includes(next) && !choice(next) &&
           (qualification.test(next) || contrast.test(next) ||
            /^(?:(?:we|our partners|you) (?:may |will |can )?still|(?:vi|du) kan fortsatt|(?:essential|necessary) cookies (?:will )?remain)\b/i.test(next))
         evidence.push(linked ? line+' '+next : line)
       }
-      const button = buttons.find(b => choice(b)===name)
       const plain = button && evidence.length===1 ? PlainLanguage.cookie(name,button,evidence[0]) : undefined
       return {name, button, evidence, plain}
     })
+    // Only map a joint statement when the two labels and the entire
+    // sentence match. Do not split arbitrary opposing or qualified clauses.
+    const [yes,no] = choices
+    const pair = prose.find(s=>/^select accept to consent or reject to decline non-essential cookies for this use\.?$/i.test(s))
+    if (pair && /^accept$/i.test(yes.button) && /^reject$/i.test(no.button) &&
+        !yes.evidence.length && !no.evidence.length &&
+        !prose.some(s=>s!==pair && (accept.test(s) || decline.test(s) || qualification.test(s) || contrast.test(s)))) {
+      yes.plain = byaText('cookieOptionalYes')
+      no.plain = byaText('cookieOptionalNo')
+      yes.evidence.push(pair)
+      no.evidence.push(pair)
+    }
     // An "accept all" sentence can just point back to the policy. Look at
     // the consent sentence before it, without assigning it to other buttons.
-    const yes = choices[0]
     if (/^(?:accept all|godta alle)$/i.test(yes.button) && !yes.plain) {
-      const explanation = PlainLanguage.optionalCookies(lines.filter(s=>!buttons.includes(s)),yes.evidence)
+      const explanation = PlainLanguage.optionalCookies(prose,yes.evidence)
       if (explanation) {
         yes.plain = explanation.summary
         yes.evidence.unshift(explanation.source)
@@ -198,11 +227,22 @@ globalThis.Policy = (() => {
       accept.plain = byaText('cookieReferralGap')
     }
     const all = clauses(text)
-    const lines = all.filter(s=>s.length>22 && !buttons.includes(s) &&
+    const lines = all.filter(s=>s.length>22 && !buttons.some(b=>b.toLowerCase()===s.toLowerCase()) &&
       !choices.some(c=>c.evidence.some(q=>q.includes(s))))
+    for (const c of choices) {
+      if (!c.button || c.plain || c.evidence.length) continue
+      if (c.name==='Selected') c.guide = byaText('cookieSelectedGuide')
+      else if (c.name==='Settings') c.guide = byaText(all.some(s=>/including your right to object where legitimate interest is used/i.test(s)) ? 'cookieObjectGuide' : 'cookieSettingsGuide')
+      else if (c.name==='Decline') c.guide = byaText(/necessary|essential|required|nødvendige/i.test(c.button) && !/reject|decline|avvis/i.test(c.button) ? 'cookieNecessaryGuide' : 'cookieDeclineGuide')
+      else if (/^(?:accept all|godta alle)(?: cookies| informasjonskapsler)?$/i.test(c.button)) c.guide = byaText('cookieAllGuide')
+      else c.guide = byaText('cookieConsentGuide')
+    }
+    if (choices[0].plain && choices[0].evidence.length>1) return {choices}
+    const plain = PlainLanguage.cookiePurpose(lines,all)
+    if (plain) return {choices,purpose:plain}
     const purpose = lines.find(s=>/with (?:your )?consent|med (?:ditt )?samtykke|optional cookies|valgfrie informasjonskapsler/i.test(s)) ||
-      lines.find(s=>/analytics|analysere|analy[sz]e traffic|advertising|markedsføring|personaliz|statistikk/i.test(s)) || lines[0]
-    if (!purpose || choices[0].plain && choices[0].evidence.length>1) return {choices}
+      lines.find(s=>/analytics|analysere|analy[sz]e|advertis|\bads\b|markedsføring|personali[sz]|statistikk|traffic measurements|annonser|bruksmønstre/i.test(s)) || lines[0]
+    if (!purpose) return {choices}
     const next = all[all.indexOf(purpose)+1]
     const linked = next && !buttons.includes(next) && !choices.some(c=>c.evidence.includes(next)) &&
       (contrast.test(next) || qualification.test(next))

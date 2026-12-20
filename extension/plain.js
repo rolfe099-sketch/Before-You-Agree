@@ -108,6 +108,8 @@ globalThis.PlainLanguage = (() => {
       return byaText('plainAcceptAnalytics')
     if (choice==='Decline' && /^(?:if you (?:click|select) ["“]?reject all["”]?, only strictly necessary cookies will (?:be used|remain active)|hvis du velger «avvis alle», brukes bare strengt nødvendige informasjonskapsler)\.?$/iu.test(text))
       return byaText('plainRejectOptional')
+    if (choice==='Accept' && /^velg «godta alle» for å si ja til alle valgfrie informasjonskapsler og formål\.?$/i.test(text))
+      return byaText('cookieOptionalYes')
   }
 
   // Only rewrite a whole consent statement. Other purposes, qualifications
@@ -126,5 +128,37 @@ globalThis.PlainLanguage = (() => {
     }
   }
 
-  return {present,cookie,optionalCookies,referral}
+  // These are descriptions of use, independent of the effect of any
+  // individual button. Leave exceptions and unseen wording in the source.
+  function cookiePurpose(lines, all) {
+    if (all.some(s=>/^(?:however|but|unless|except|only if|men|unntatt|med mindre)\b/i.test(s))) return
+    for (const s of lines) {
+      if (/^hos [\p{L}\d .-]{1,50} bruker vi informasjonskapsler – både våre egne og fra utvalgte partnere – for å få nettstedet til å fungere, forstå hvordan det brukes, og personalisere innhold, kampanjer og markedsføring til deg der du samtykker til det\.?$/iu.test(s))
+        return byaText('cookieStore')
+      if (/^noen er nødvendige for å drive nettsiden, mens andre er valgfrie\.?$/i.test(s) &&
+          /^vi har informasjonskapsler som brukes for: å se på hvordan brukerne våre besøker våre nettsider å aktivere personalisering av våre nettsider markedsføring og sosiale medier$/i.test(all.slice(all.indexOf(s)+1,all.indexOf(s)+5).join(' ')))
+        return byaText('cookieOptionalList')
+      if (/^[\p{L}\d.-]+ and (?:third|3rd) parties use essential and non-essential cookies to provide, secure, analy[sz]e and improve our services, and to show you relevant ads(?: \(including professional and job ads\))? on and off [\p{L}\d.-]+\.?$/iu.test(s))
+        return byaText('cookieServiceAds')
+      if (/^[\p{L}\d.-]+ and third parties use cookies and similar technologies on this website to collect information about your browsing activities, which we use to analy[sz]e your use of the website, personali[sz]e our services, and customi[sz]e online advertisements\.?$/iu.test(s))
+        return byaText('cookieBrowsingAds')
+      if (/^cookies are used to remember your settings, perform traffic measurements, improve our services and to follow your use of the website and show you the most relevant messages\.?$/i.test(s))
+        return byaText('cookieMessages')
+      if (/^we use cookies and similar technologies to improve your experience and for ads personali[sz]ation\.?$/i.test(s)) {
+        const next = all[all.indexOf(s)+1]
+        if (/^this allows us and third parties to offer you content, marketing, and advertisements that you may like, both on and off our sites\.?$/i.test(next)) return byaText('cookieOffsiteAds')
+      }
+      if (/^vi og våre forretningspartnere bruker teknologier, inkludert informasjonskapsler, for å samle inn informasjon om deg til ulike formål, inkludert: personalisering av innhold og annonser, analysere trafikken vår og gi tilgang til sosiale mediefunksjoner\.?$/i.test(s))
+        return byaText('cookieSocialAds')
+      if (/^[\p{L} .-]{1,50} nettsteder bruker egne og tredjeparts informasjonskapsler for å forbedre brukeropplevelsen og samle inn informasjon om bruksmønstre og interesser\.?$/iu.test(s) && !/\b(?:ikke|ingen)\b/i.test(s)) {
+        const ads = /^vi og tredjeparter bruker også denne informasjonen til å vise annonser som er relevante for deg, samt for analyseformål\.?$/i.test(all[all.indexOf(s)+1])
+        return byaText(ads ? 'cookieUsageAds' : 'cookieUsage')
+      }
+      const partners = s.match(/^we and our (\d{1,5}) partners store and\/or access information on a device, such as unique ids in cookies to process personal data\.?$/i)
+      if (partners && all.some(line=>/^personali[sz]ed advertising\.?$/i.test(line)))
+        return byaText('cookiePartners',partners[1])
+    }
+  }
+
+  return {present,cookie,optionalCookies,referral,cookiePurpose}
 })()

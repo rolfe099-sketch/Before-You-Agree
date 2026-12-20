@@ -1304,6 +1304,78 @@
   "linkedDetail": {
     "message": "Tilhørende ordlyd"
   },
+  "cookieOptionalYes": {
+    "message": "Tillater valgfrie informasjonskapsler til disse formålene."
+  },
+  "cookieOptionalNo": {
+    "message": "Avviser valgfrie informasjonskapsler til disse formålene."
+  },
+  "cookieNecessaryGuide": {
+    "message": "Det mest begrensede valget. Sjekk hva som regnes som nødvendig."
+  },
+  "cookieSelectedGuide": {
+    "message": "Sjekk hvilke kategorier som allerede er valgt."
+  },
+  "cookieAllGuide": {
+    "message": "Omfatter alle oppførte kategorier. Se etter valgfrie formål."
+  },
+  "cookieConsentGuide": {
+    "message": "Gir samtykke. Sjekk hvilke formål som omfattes."
+  },
+  "cookieDeclineGuide": {
+    "message": "Avviser samtykke. Sjekk hvilke formål som fortsatt gjelder."
+  },
+  "cookieServiceAds": {
+    "message": "Nettstedet og tredjeparter bruker informasjonskapsler til drift, sikkerhet, forbedringer, måling og målrettede annonser her og andre steder."
+  },
+  "cookieBrowsingAds": {
+    "message": "Nettstedet og tredjeparter samler inn nettleseraktivitet for analyse, tilpassede tjenester og personlige annonser."
+  },
+  "cookieMessages": {
+    "message": "Informasjonskapsler husker innstillinger, måler trafikk og sporer aktiviteten din for å forbedre tjenester og tilpasse meldinger."
+  },
+  "cookieOffsiteAds": {
+    "message": "Informasjonskapsler bidrar til å forbedre nettstedet og lar det og tredjeparter tilpasse innhold og annonser her og andre steder."
+  },
+  "cookieSocialAds": {
+    "message": "Nettstedet og partnerne samler inn informasjon for å tilpasse innhold og annonser, måle trafikk og tilby sosiale funksjoner."
+  },
+  "cookieUsage": {
+    "message": "Nettstedet bruker egne og tredjeparters informasjonskapsler for å forbedre opplevelsen og kartlegge bruk og interesser."
+  },
+  "cookiePartners": {
+    "message": "Nettstedet og $1 partnere lagrer eller leser enhetsdata som unike ID-er. Personlige annonser står på listen."
+  },
+  "cookieFrame": {
+    "message": "Innstillingene for informasjonskapsler er i en egen ramme. Jeg kan ikke lese valgene der. Se etter valgfrie formål og en knapp for å avvise."
+  },
+  "agreementRequired": {
+    "message": "For å fortsette må du bekrefte at du har lest og godtar både vilkårene og personvernerklæringen."
+  },
+  "agreementConfirm": {
+    "message": "Du blir bedt om å bekrefte at du har lest og godtar både vilkårene og personvernerklæringen."
+  },
+  "policyCheck": {
+    "message": "Ingen tydelige funn. Sjekk hva opplysninger brukes til, hvor lenge de lagres og hvordan du trekker tilbake samtykke."
+  },
+  "billingCheck": {
+    "message": "Sjekk hvordan du sier opp og når du blir belastet neste gang."
+  },
+  "cookieStore": {
+    "message": "Egne og partneres informasjonskapsler brukes til drift og måling. Med samtykke tilpasses innhold og markedsføring."
+  },
+  "cookieOptionalList": {
+    "message": "Noen informasjonskapsler er valgfrie. Nettstedet nevner besøksanalyse, tilpasning, markedsføring og sosiale medier."
+  },
+  "cookieUsageAds": {
+    "message": "Nettstedet bruker informasjonskapsler til å kartlegge aktivitet og interesser. Nettstedet og tredjeparter bruker dette til relevante annonser og analyse."
+  },
+  "cookieObjectGuide": {
+    "message": "Se etter et eget valg for å protestere på behandling basert på berettiget interesse."
+  },
+  "policyConsentSection": {
+    "message": "Se etter «$1» for å finne ut hvordan du kan trekke tilbake samtykket."
+  },
   "effectiveLabel": {
     "message": "gjelder fra"
   }

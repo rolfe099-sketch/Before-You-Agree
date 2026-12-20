@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.6.1 · Unreleased
+
+- Distinguish necessary, selected and all cookies. Explain supported Accept and Reject statements together and flag signup confirmations that use “I have read and agree”.
+- Recognize more unmarked consent banners and visible controls in open shadow roots. When a visible frame title identifies cookie settings, explain that the choices inside are unread.
+- Keep signup or policy information alongside cookie choices. Prioritize a billing detail on terms pages with a banner when one is available.
+- Add English and Norwegian Bokmål guidance and browser regression checks. Permissions and the top-frame boundary are unchanged.
+
 ## [0.6.0](https://github.com/rolfe099-sketch/Before-You-Agree/releases/tag/v0.6.0) · December 18, 2026
 
 Available on [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/before-you-agree-eriksen-labs/) and the [Chrome Web Store](https://chromewebstore.google.com/detail/before-you-agree/cladbppeohoogdcaongdncmeogofbgfj). Both stores listed 0.6.0 on December 18. [Source and checksums](https://github.com/rolfe099-sketch/Before-You-Agree/releases/tag/v0.6.0) · [Changes since 0.5.0](https://github.com/rolfe099-sketch/Before-You-Agree/compare/d39161ed0b6fa750f9cfb3a8f07839715c571eaa...v0.6.0)

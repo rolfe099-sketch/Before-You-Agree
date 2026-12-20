@@ -4,5 +4,5 @@ Generated from packaged message keys. Coverage measures the presence of text, no
 
 | Locale | Keys | Coverage | Catalog |
 | --- | ---: | ---: | --- |
-| en | 368/368 | 100.0% | [Edit](../extension/_locales/en/messages.json) |
-| nb | 368/368 | 100.0% | [Edit](../extension/_locales/nb/messages.json) |
+| en | 460/460 | 100.0% | [Edit](../extension/_locales/en/messages.json) |
+| nb | 460/460 | 100.0% | [Edit](../extension/_locales/nb/messages.json) |

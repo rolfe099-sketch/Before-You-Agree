@@ -248,6 +248,54 @@ async function run() {
   await api.tabs.update(tab.id,{url:fixture+'policy.html'})
   await wait(1200)
   assertDecision('Policy',await visibleCard(),'30 days','Use the toolbar to compare or save a copy','Visible wording only')
+  await api.tabs.update(tab.id,{url:fixture+'decisions.html'})
+  await wait(1200)
+  const combined = await visibleCard()
+  assertDecision('Unmarked banner',combined,'target ads here and elsewhere','Reject · Declines non-essential','Tracking isn’t verified')
+  assert(!combined.includes('Cookie Preferences'),'picked footer link instead of consent banner')
+  assertDecision('Required agreement',combined,'you must confirm','terms and the privacy policy','Linked documents haven’t been read')
+  assert(!combined.includes('never-include'), 'form or frame contents surfaced')
+  await inspect(()=>{
+    for (const id of ['join','anonymous']) document.getElementById(id).hidden=true
+    document.getElementById('terms').hidden=false
+  })
+  await wait(750)
+  assert(!(await visibleCard()).includes('Cookie choices'),'stale consent card')
+  // Only the already attached open root changes during this update.
+  await inspect(()=>document.dispatchEvent(new Event('show-options')))
+  await wait(850)
+  const options = await visibleCard()
+  assertDecision('Three choices',options,'measure traffic','Accept necessary ·','Tracking isn’t verified')
+  assert(options.includes('Accept selected ·') && options.includes('Accept all ·') &&
+    !options.includes('No direct reject') && options.includes('renewal'),'shadow choices masked policy: '+options)
+  await load('popup.html')
+  await until(()=>get('results').querySelectorAll('.choice').length===3,'three popup choices')
+  assert(get('results').innerText.includes('Accept selected') && !get('results').innerText.includes('No direct reject'),'popup choices')
+  await inspect(()=>document.querySelector('#component').shadowRoot.querySelector('demo-button').remove())
+  await load('popup.html')
+  await until(()=>get('results').querySelector('.warning')?.textContent.includes('No direct reject'),'missing reject warning')
+  assert(get('results').querySelector('section button')?.innerText.includes('Terms of Service'),'policy jump lost')
+  await inspect(()=>{
+    document.dispatchEvent(new Event('clear-options'))
+    document.querySelector('iframe').hidden=false
+    document.getElementById('terms').hidden=true
+  })
+  await wait(850)
+  const embedded = await visibleCard()
+  assert(embedded.includes('separate frame') && !embedded.includes('never-include') && !embedded.includes('Accept selected'),'frame boundary')
+  assert(await inspect(()=>{
+    const frame = document.querySelector('iframe')
+    frame.title='Cookies & CCPA Preferences - Fieldnotes'
+    const named = scanPage().embedded
+    frame.title='Cookie recipes'
+    return named && !scanPage().embedded
+  }), 'named preferences frame or unrelated title')
+  await inspect(()=>{
+    document.querySelector('iframe').hidden=true
+    document.getElementById('negative').hidden=false
+  })
+  await wait(850)
+  assert(await inspect(()=>!globalThis.testCard?.host.isConnected && !document.body.dataset.clicked),'editable area or automatic choice')
   await api.storage.local.clear()
 }
 run().then(() => location.replace(fixture+'result?PASS')).catch(error =>
