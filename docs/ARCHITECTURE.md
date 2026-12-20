@@ -6,7 +6,7 @@ The two desktop targets use the same HTML, CSS and JavaScript. Python supplies t
 
 The [welcome guide](../extension/welcome.js) and [Privacy dashboard](../extension/reader.js) share [priority and permission controls](../extension/preferences.js). The guide holds priority changes until finish. Permission changes apply separately and immediately. Skip and close discard draft stars. Reopening setup reads stored priorities and leaves existing permissions alone unless the user explicitly requests access. Settings writes changes as they are made. Stars only affect presentation and topic grouping. Clearing all stars leaves all 15 rules active.
 
-The UI uses an unmodified [Latin variable IBM Plex Sans file](https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2) with [license](../extension/fonts/OFL.txt) bundled in both packages. No page requests a remote font. The optional injected card falls back to the platform font to avoid exposing extension assets in host pages.
+The extension UI uses an unmodified [Latin variable IBM Plex Sans file](https://fonts.gstatic.com/s/ibmplexsans/v23/zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2) with [license](../extension/fonts/OFL.txt) bundled in both packages. The dashboard and offline directory share Adobe’s [Source Sans 3 variable font](https://github.com/adobe-fonts/source-sans/blob/6ff242b93a9b863cbe55a27630e0d2d26bcc11de/WOFF2/VF/SourceSans3VF-Upright.ttf.woff2) and [license](../website/OFL.txt). No page requests a remote font. The optional injected card falls back to the platform font to avoid exposing extension assets in host pages.
 
 ## From toolbar to saved copy
 

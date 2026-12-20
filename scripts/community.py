@@ -91,11 +91,9 @@ def assets():
     data = catalog()
     script = 'globalThis.DirectoryData = ' + json.dumps(data,ensure_ascii=True,sort_keys=True) + '\n'
     files = {name:(ROOT/'website'/name).read_bytes()
-             for name in ('index.html','app.js','directory.js','directory.css')}
+             for name in ('index.html','app.js','directory.js','directory.css','source-sans-3.woff2','OFL.txt')}
     files['catalog.js'] = script.encode()
     files['mark.svg'] = (ROOT/'extension/icons/mark.svg').read_bytes()
-    for name in ('plex-sans-latin.woff2','OFL.txt'):
-        files[name] = (ROOT/'extension/fonts'/name).read_bytes()
     return files
 
 

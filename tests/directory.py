@@ -31,6 +31,10 @@ def run():
             page.on('pageerror',lambda err: errors.append(str(err)))
             page.on('request',lambda req: errors.append(req.url) if not req.url.startswith('http://127.0.0.1:') else None)
             page.goto(f'http://127.0.0.1:{server.server_port}/pages/')
+            assert page.evaluate("""async () => {
+                const loaded = await document.fonts.ready
+                return [...loaded].some(f=>f.family.includes('Source Sans 3') && f.status==='loaded')
+            }""")
             page.screenshot(path=ROOT/f'build/directory-{width}.png')
             assert page.locator('#rows a').count() >= 25
             assert page.evaluate('document.body.scrollWidth<=innerWidth')

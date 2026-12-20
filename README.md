@@ -138,4 +138,4 @@ Use [fictional examples](SUPPORT.md) when asking for help. Never post a real agr
 
 [Report a detection problem](https://github.com/rolfe099-sketch/Before-You-Agree/issues/new/choose) using a fictional example, [contribute a rule](CONTRIBUTING.md) or [buy the maintainer a coffee](https://buymeacoffee.com/endoftheend). Donations are optional and unlock no features.
 
-Extension code is licensed under the [Mozilla Public License 2.0](LICENSE). [IBM Plex Sans](https://www.ibm.com/plex/) is included under its own [SIL Open Font License 1.1](extension/fonts/OFL.txt).
+Extension code is licensed under the [Mozilla Public License 2.0](LICENSE). The extension bundles [IBM Plex Sans](https://www.ibm.com/plex/) under its [SIL Open Font License 1.1](extension/fonts/OFL.txt). The public and offline directories bundle [Source Sans 3](https://github.com/adobe-fonts/source-sans) under its [SIL Open Font License 1.1](website/OFL.txt).
