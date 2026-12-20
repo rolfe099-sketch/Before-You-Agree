@@ -99,3 +99,20 @@ test('keep the training label when the quoted wording mentions training',()=>{
   const [first] = Policy.highlights(mixed)
   assert.equal(first.name,first.quote===improve ? 'AI' : 'AI training')
 })
+
+test('use neutral labels in comparisons and for improvement wording in either language',()=>{
+  const old='Your photos help improve our language models.'
+  for (const line of ['Your train tickets help improve our language models.',
+    'We develop language models with feedback from trainers.',
+    'Vi bruker ikke bildene dine til å forbedre språkmodellene våre.']) {
+    assert.equal(Policy.find(line).find(t=>t.id==='ai')?.name,'AI')
+    const item=Policy.highlights(line).find(t=>t.id==='ai')
+    assert.equal(item?.name,'AI')
+    assert.equal(item.quote,line)
+    assert.equal(Policy.diff(old,line).groups.find(g=>g.id==='ai')?.name,'AI')
+  }
+  const [group]=Policy.diff(old,'We train language models on your photos.').groups
+  assert.equal(group.name,'AI training')
+  assert.equal(Policy.find('Vi trener språkmodellene våre på bildene dine.')[0]?.name,'AI training')
+  assert.deepEqual(Policy.find('Vi forbedrer språkkursene våre.'),[])
+})

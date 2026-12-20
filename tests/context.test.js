@@ -67,3 +67,24 @@ test('will never introduces a restriction when the remaining wording matches',()
   const [group]=Policy.diff('We may use your data for AI training.','We will never use your data for AI training.').groups
   assert.match(Policy.changeSummary(group),/New restriction/)
 })
+
+test('email checks distinguish removals, old wording, partial matches and topic-only overlap',()=>{
+  const old='We do not share your personal data with advertisers.'
+  const next='We may share your personal data with advertisers.'
+  const extra='We may sell your personal data to other companies.'
+  for(const [after,email,pattern] of [
+    ['',old,/removed/],
+    [next,old,/old wording/],
+    [next+' '+extra,next,/some new clauses/],
+    [next,'We share your data under our updated terms.',/Related topic only/]
+  ]) {
+    const [g]=Policy.diff(old,after).groups
+    const result={}
+    assert.match(Policy.announcement(g,email,result),pattern)
+    assert.equal(result.missing,true)
+  }
+  const [group]=Policy.diff(old,next+' '+extra).groups
+  const state={}
+  assert.match(Policy.announcement(group,extra+' '+next,state),/New wording/)
+  assert.equal(state.missing,undefined)
+})

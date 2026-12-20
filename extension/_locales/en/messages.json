@@ -1395,12 +1395,24 @@
     "message": "$1 use the $2.",
     "description": "terms apply. Keep all numbered values. They contain counts, dates, source text or labels."
   },
+  "emailRemoval": {
+    "message": "This wording was removed. Check whether the email explains what replaces it or whether the old protection still applies.",
+    "description": "A removed clause has no replacement text to match."
+  },
+  "emailPrevious": {
+    "message": "The email includes the old wording. Check what changed in the new version.",
+    "description": "Only the earlier wording matched in full."
+  },
+  "emailPartial": {
+    "message": "Only some new clauses appear word for word in the email. Check the remaining changes.",
+    "description": "Partial match in a group of changed clauses."
+  },
   "emailMissing": {
     "message": "No matching keywords in the email for $1.",
     "description": "email missing. Keep all numbered values. They contain counts, dates, source text or labels."
   },
   "emailFigures": {
-    "message": "Related topic, but no matching $1 in the related email text.",
+    "message": "The email mentions this topic. We couldn’t find “$1” in those passages.",
     "description": "email figures. Keep all numbered values. They contain counts, dates, source text or labels."
   },
   "amountChange": {

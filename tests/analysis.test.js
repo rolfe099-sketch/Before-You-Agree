@@ -42,10 +42,10 @@ test('match notice dates and amounts without treating renewal as retention',()=>
 })
 test('distinguish topic mentions, matching figures and literal wording',()=>{
   const group = change('We retain data for 30 days.','We retain data for 365 days.')
-  assert.match(Policy.announcement(group,'Our retention policy changed.'),/no matching 365 days/)
+  assert.match(Policy.announcement(group,'Our retention policy changed.'),/couldn’t find “365 days”/)
   assert.match(Policy.announcement(group,'We retain backups for 365 days.'),/figures/)
   assert.match(Policy.announcement(group,'We retain data for 365 days.'),/New wording/)
-  assert.match(Policy.announcement(group,'We retain data for 1365 days.'),/no matching/)
+  assert.match(Policy.announcement(group,'We retain data for 1365 days.'),/couldn’t find “365 days”/)
 })
 test('necessary-only labels never become broad acceptance',()=>{
   for (const text of ['Accept necessary cookies only','Accept only essential cookies','Do not accept']) {

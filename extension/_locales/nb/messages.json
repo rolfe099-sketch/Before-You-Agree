@@ -1046,6 +1046,15 @@
   "termsApply": {
     "message": "$1 følger $2."
   },
+  "emailRemoval": {
+    "message": "Denne teksten er fjernet. Sjekk om e-posten forklarer hva som erstatter den, eller om beskyttelsen fortsatt gjelder."
+  },
+  "emailPrevious": {
+    "message": "E-posten inneholder den gamle ordlyden. Sjekk hva som er endret i den nye versjonen."
+  },
+  "emailPartial": {
+    "message": "Bare deler av den nye teksten står ordrett i e-posten. Sjekk de øvrige endringene."
+  },
   "emailMissing": {
     "message": "Ingen tilsvarende nøkkelord i e-posten for $1."
   },
