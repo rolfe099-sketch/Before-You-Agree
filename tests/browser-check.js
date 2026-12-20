@@ -45,8 +45,36 @@ async function run() {
   const initial = await api.storage.local.get(null)
   assert(initial.welcomeShown && Object.keys(initial).length === 1, 'skip saved preferences')
   assert(!(await api.scripting.getRegisteredContentScripts()).length,'unexpected hint registration')
+  await load('community/index.html#netflix')
+  assert(get('profile').querySelector('h1')?.textContent==='Netflix','bundled service page')
+  assert(get('stats').hidden && get('profile').querySelector('blockquote'),'offline directory')
+  await load('reader.html#settings')
+  await until(()=>get('community-prefs')?.querySelector('select'),'community settings')
+  assert(!get('community-inline').checked,'on-page preferences must start off')
+  const select=get('community-prefs').querySelector('select')
+  assert(select.value==='neutral','unexpected automatic warning')
+  select.value='warn'
+  select.dispatchEvent(new frame.contentWindow.Event('change'))
+  await wait(200)
+  assert((await api.storage.local.get('communityPrefs')).communityPrefs?.renewal==='warn','preference persistence')
+  await api.storage.local.remove('communityPrefs')
   await load('popup.html')
   await until(() => get('results')?.querySelector('a'), 'signup link and cookie banner')
+  const sample={findings:[{
+    captured:new Date().toISOString().slice(0,10),region:'NO',kind:'terms',effect:'renewal',
+    summary:'Your subscription renews automatically.',action:'Check the cancellation date.',
+    quote:'The subscription renews unless cancelled.',url:'https://example.org/terms'
+  }]}
+  const card=()=>frame.contentWindow.communityCard(sample,true)
+  await api.storage.local.set({communityPrefs:{renewal:'warn',region:'NO',inline:true}})
+  assert(!(await card()).childElementCount,'unreviewed finding on card')
+  sample.findings[0].review={reviewer:'fixture'}
+  const reviewed=await card()
+  assert(reviewed.textContent.includes('Matches a warning') &&
+    reviewed.querySelector('details').textContent.includes(sample.findings[0].quote),'reviewed alert with source')
+  await api.storage.local.set({communityPrefs:{renewal:'warn',region:'NO',inline:false}})
+  assert(!(await card()).childElementCount,'country selection escaped into on-page card')
+  await api.storage.local.remove('communityPrefs')
   assert(get('results').querySelectorAll('a').length === 1,'unsafe link shown')
   assert(get('results').textContent.includes('marketing-related box'), 'marketing notice')
   assertDecision('Toolbar banner',get('results').innerText,'measure usage and personalize ads',

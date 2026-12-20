@@ -19,6 +19,11 @@ chrome.runtime.onMessage.addListener((message,sender,reply)=>{
   return true
 })
 // A browser-side revocation also stops existing observers in open tabs.
+chrome.runtime.onMessage.addListener((msg,sender)=>{
+  if (sender.id!==chrome.runtime.id || !sender.tab || sender.frameId!==0 ||
+      typeof msg.directory!=='string' || !/^[a-z0-9-]{0,48}$/.test(msg.directory)) return
+  chrome.tabs.create({url:chrome.runtime.getURL('community/index.html')+'#'+msg.directory})
+})
 ;(globalThis.browser || chrome).permissions.onRemoved.addListener(async removed=>{
   if (!removed.origins?.length) return
   const api = globalThis.browser || chrome

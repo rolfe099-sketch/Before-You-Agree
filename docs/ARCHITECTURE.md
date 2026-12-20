@@ -18,7 +18,9 @@ The UI uses an unmodified [Latin variable IBM Plex Sans file](https://fonts.gsta
 
 ## On-page summaries and linked documents
 
-The isolated [card](../extension/hints.js) runs only on permitted top-level pages, batches DOM mutations, and uses a closed shadow root to separate styles. Dismissal applies to the current notice. The toolbar can invoke an on-demand review without registering a persistent scanner. History and priorities never enter the card.
+The isolated [card](../extension/hints.js) runs only on permitted top-level pages, batches DOM mutations, and uses a closed shadow root to separate styles. Dismissal applies to the current notice. The toolbar can invoke an on-demand review without registering a persistent scanner. Saved history and starred topics never enter the card.
+
+The [community compiler](../scripts/community.py) validates JSON and builds a shared directory snapshot for the extension and GitHub Pages. The public site's optional GitHub activity script is excluded from the extension. The [eligibility rules](../website/directory.js) match exact hosts and www variants. [Community cards](../extension/coverage.js) require current, independently reviewed records. Only a separate opt-in allows country and alert preferences to change an on-page card. Service navigation opens a local extension page via a top-frame message containing only the service ID. [Review procedure](../community/README.md).
 
 [Agreement review](../extension/agreements.js) accepts up to six same-origin HTTP(S) links with recognizable legal paths. It skips query strings, fragments, credentials, suspicious paths and redirects. Fetches omit credentials and referrers and time out after eight seconds. Each response must be UTF-8 HTML or plain text, at most 1.5 MB, yielding 80–300,000 characters. HTML is parsed inside an inert template in a separate document. Only extracted text is rendered. Dynamic and CSS-hidden content may differ from the web page. Unread links need individual review.
 

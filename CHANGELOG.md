@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.7.0 · Development preview
+
+- Browse 25 services on the [community dashboard](https://rolfe099-sketch.github.io/Before-You-Agree/) or in the extension. Check sources, propose corrections, translate findings, request coverage or volunteer to maintain a service.
+- Six initial excerpts await independent review. Only current, reviewed findings matching the service and region can supplement page analysis. New alert preferences and on-page personalization start off. No added permissions or background requests.
+- Policy Memory pairs changes to separate prices and percentages when the surrounding wording and units uniquely identify each charge. Ambiguous changes stay together.
+- Includes the unreleased 0.6.1 work below.
+
 ## 0.6.1 · Unreleased
 
 - Distinguish necessary, selected and all cookies. Explain supported Accept and Reject statements together and flag signup confirmations that use “I have read and agree”.

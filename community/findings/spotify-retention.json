@@ -1,0 +1,15 @@
+{
+  "service": "spotify",
+  "kind": "privacy",
+  "topic": "retention",
+  "effect": "",
+  "url": "https://www.spotify.com/us/legal/privacy-policy/",
+  "language": "en",
+  "region": "US",
+  "captured": "2026-12-17",
+  "version": "",
+  "quote": "We keep your personal data only as long as necessary to provide you with the Spotify Service and for Spotify’s legitimate and essential business purposes",
+  "summary": "Spotify ties retention to providing its service and other business purposes. This wording gives no fixed deletion date.",
+  "action": "Check the retention periods for the data you want removed.",
+  "credit": ""
+}

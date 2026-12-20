@@ -1,0 +1,15 @@
+{
+  "service": "netflix",
+  "kind": "terms",
+  "topic": "billing",
+  "effect": "renewal",
+  "url": "https://help.netflix.com/legal/termsofuse",
+  "language": "en",
+  "region": "Unspecified",
+  "captured": "2026-12-17",
+  "version": "",
+  "quote": "Unless you cancel your subscription before your billing date, you authorize us to charge the subscription fee for the next billing cycle",
+  "summary": "A subscription can be billed again unless you cancel before the billing date.",
+  "action": "Check the billing date and who manages your subscription.",
+  "credit": ""
+}

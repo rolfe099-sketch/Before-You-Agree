@@ -3,6 +3,7 @@ from pathlib import Path
 import hashlib
 import json
 from zipfile import ZipFile, ZipInfo
+from community import assets
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / 'extension'
@@ -22,6 +23,8 @@ for browser in ('chrome', 'firefox'):
     else:
         manifest['minimum_chrome_version'] = '120'
     entries = {p.relative_to(SRC).as_posix(): p.read_bytes() for p in files}
+    for name,data in assets().items():
+        entries['community/'+name] = data
     for path in sorted((SRC / '_locales').glob('*/messages.json')):
         locale = path.parent.name
         if browser == 'chrome' and locale == 'nb':

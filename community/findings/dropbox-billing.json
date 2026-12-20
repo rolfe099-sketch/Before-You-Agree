@@ -1,0 +1,15 @@
+{
+  "service": "dropbox",
+  "kind": "terms",
+  "topic": "billing",
+  "effect": "renewal",
+  "url": "https://www.dropbox.com/terms",
+  "language": "en",
+  "region": "Unspecified",
+  "captured": "2026-12-17",
+  "version": "",
+  "quote": "We’ll automatically bill you from the date you convert to a Paid Account and on each periodic renewal until cancellation.",
+  "summary": "Billing starts when you switch to a paid account and continues at each renewal until you cancel.",
+  "action": "Find your renewal date and cancellation instructions before upgrading.",
+  "credit": ""
+}

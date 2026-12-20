@@ -1,0 +1,15 @@
+{
+  "service": "discord",
+  "kind": "privacy",
+  "topic": "sharing",
+  "effect": "",
+  "url": "https://discord.com/privacy",
+  "language": "en",
+  "region": "Unspecified",
+  "captured": "2026-12-17",
+  "version": "",
+  "quote": "We don’t sell your personal information.",
+  "summary": "Discord says it does not sell your personal information. Other sharing may still occur.",
+  "action": "Read the sharing section to see who can receive information.",
+  "credit": ""
+}

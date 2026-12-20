@@ -134,20 +134,22 @@ globalThis.Policy = (() => {
         for (const match of matches) group.tags.add(match.id)
       }
     }
-    return { added, removed, groups: [...groups.values()].flatMap(pairPeriods).sort((a, b) =>
+    return { added, removed, groups: [...groups.values()].flatMap(pairFigures).sort((a, b) =>
       Number(b.pinned) - Number(a.pinned) || Number(a.id === 'other') - Number(b.id === 'other')) }
   }
 
   const periods = /\b\d+\s+(?:hours?|days?|weeks?|months?|years?|timer|dager|uker|måneder|år)(?!\p{L})/giu
-  // Split a topic only when every clause has one unique, unchanged frame.
-  // Partial matches, duplicate frames and multi-period sentences stay grouped.
-  function pairPeriods(group) {
+  const money = /[$€£]\s?\d+(?:[.,]\d+)?|\b(?:USD|EUR|NOK)\s?\d+(?:[.,]\d+)?|\b\d+(?:[.,]\d+)?\s?(?:(?:USD|EUR|NOK|kr)\b|%)/gi
+  // Pair only unique frames. Keep the currency or percent sign in the key.
+  function pairFigures(group) {
     if (group.before.length < 2 || group.before.length !== group.after.length) return [group]
     function index(lines) {
       const byFrame = new Map()
       for (const line of lines) {
-        if (line.match(periods)?.length !== 1) return null
-        const frame = line.replace(periods,'#')
+        const amounts = line.match(money) || []
+        if ((line.match(periods)||[]).length + amounts.length !== 1) return null
+        const frame = amounts.length ? line.replace(money,value=>value.replace(/\d+(?:[.,]\d+)?/,'#')) :
+          line.replace(periods,'#period')
         if (byFrame.has(frame)) return null
         byFrame.set(frame,line)
       }
@@ -551,7 +553,7 @@ globalThis.Policy = (() => {
       result.missing = true
       return byaText('emailMissing',group.name)
     }
-    const amounts = /\b\d+(?:[.,]\d+)?\s*(?:days?|hours?|weeks?|months?|years?|timer|dager|uker|måneder|år|USD|EUR|NOK)(?!\p{L})|[$€£]\d+(?:[.,]\d+)?/giu
+    const amounts = new RegExp(money.source+'|'+/\b\d+(?:[.,]\d+)?\s*(?:days?|hours?|weeks?|months?|years?|timer|dager|uker|måneder|år)(?!\p{L})/.source,'giu')
     const values = group.after.join(' ').match(amounts) || []
     const found = new Set((related.join(' ').match(amounts)||[]).map(normalize))
     const missing = values.filter(v => !found.has(normalize(v)))
@@ -578,7 +580,6 @@ globalThis.Policy = (() => {
       const positive = s => s.replace(/^we (?:may |will )?/i,'')
       if (neg.test(a) && a.replace(neg,'') === positive(b) && /^we /i.test(b)) return byaText('removedRestriction')
       if (neg.test(b) && b.replace(neg,'') === positive(a) && /^we /i.test(a)) return byaText('newRestriction')
-      const money = /[$€£]\s?\d+(?:[.,]\d+)?|\b\d+(?:[.,]\d+)?\s?(?:USD|EUR|NOK)\b/gi
       if (a.match(money)?.length === 1 && b.match(money)?.length === 1 && a.replace(money,'#') === b.replace(money,'#')) {
         return byaText('amountChange',a.match(money)[0],b.match(money)[0])
       }

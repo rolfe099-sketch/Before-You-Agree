@@ -300,7 +300,7 @@
     "description": "Shown in reader.js."
   },
   "setupStatusAndTopicPreferencesAre": {
-    "message": "Setup status and topic preferences are also stored here.",
+    "message": "Setup, topics, community alerts and optional country stay here. Change them in Settings.",
     "description": "Shown in reader.js."
   },
   "couldNotCheckPermissionsCheckThe": {
@@ -1835,6 +1835,24 @@
     "message": "To check how to withdraw consent, look for “$1”.",
     "description": "Names a visible policy section without inferring that a right applies."
   },
+  "communityExplore": {"message":"Community directory · Contribute","description":"Community directory and optional review preferences."},
+  "communityService": {"message":"$1 · View evidence or contribute","description":"Community directory and optional review preferences."},
+  "communityMissing": {"message":"No current independent review matches your settings. Help check a source.","description":"Community directory and optional review preferences."},
+  "communityReviewed": {"message":"Community review · Check date and region","description":"Community directory and optional review preferences."},
+  "communityAvoid": {"message":"You prefer to avoid this","description":"Community directory and optional review preferences."},
+  "communityWarn": {"message":"Matches a warning you chose","description":"Community directory and optional review preferences."},
+  "communityRules": {"message":"Community alerts","description":"Community directory and optional review preferences."},
+  "communityExplanation": {"message":"Alerts use only independently reviewed findings and never make choices for you. Reload open pages after changing settings.","description":"Community directory and optional review preferences."},
+  "communityInline": {"message":"Apply these preferences and country to on-page cards. Sites may notice changes in the card.","description":"Community directory and optional review preferences."},
+  "communityRegion": {"message":"Optional country code (NO, US)","description":"Community directory and optional review preferences."},
+  "rule_renewal": {"message":"Automatic renewal","description":"Community directory and optional review preferences."},
+  "rule_training": {"message":"AI training","description":"Community directory and optional review preferences."},
+  "rule_sale": {"message":"Sale of personal data","description":"Community directory and optional review preferences."},
+  "rule_reuse": {"message":"Reuse of your content","description":"Community directory and optional review preferences."},
+  "rule_ads": {"message":"Personalized ads","description":"Community directory and optional review preferences."},
+  "rule_neutral": {"message":"No alert","description":"Community directory and optional review preferences."},
+  "rule_warn": {"message":"Warn me","description":"Community directory and optional review preferences."},
+  "rule_avoid": {"message":"I prefer to avoid this","description":"Community directory and optional review preferences."},
   "effectiveLabel": {
     "message": "effective",
     "description": "effective label. "

@@ -225,7 +225,7 @@
     "message": "Sjekker tillatelser …"
   },
   "setupStatusAndTopicPreferencesAre": {
-    "message": "Oppsett og emnevalg lagres også her."
+    "message": "Oppsett, emnevalg, fellesskapsvarsler og valgfritt land lagres her. Endre dem i Innstillinger."
   },
   "couldNotCheckPermissionsCheckThe": {
     "message": "Kunne ikke sjekke tillatelser. Sjekk utvidelsen i nettleserinnstillingene."
@@ -1376,6 +1376,24 @@
   "policyConsentSection": {
     "message": "Se etter «$1» for å finne ut hvordan du kan trekke tilbake samtykket."
   },
+  "communityExplore": {"message":"Fellesskapets oversikt · Bidra"},
+  "communityService": {"message":"$1 · Se kilder eller bidra"},
+  "communityMissing": {"message":"Ingen oppdaterte, uavhengige vurderinger passer innstillingene dine. Hjelp oss å sjekke en kilde."},
+  "communityReviewed": {"message":"Fellesskapets vurdering · Sjekk dato og region"},
+  "communityAvoid": {"message":"Du vil helst unngå dette"},
+  "communityWarn": {"message":"Du har valgt å få varsel om dette"},
+  "communityRules": {"message":"Varsler fra fellesskapet"},
+  "communityExplanation": {"message":"Varslene bygger på uavhengig gjennomgåtte funn og tar aldri valg for deg. Last åpne sider på nytt etter endringer."},
+  "communityInline": {"message":"Bruk disse valgene og landet på kort på nettsider. Nettsteder kan merke endringer i kortet."},
+  "communityRegion": {"message":"Valgfri landskode (NO, US)"},
+  "rule_renewal": {"message":"Automatisk fornyelse"},
+  "rule_training": {"message":"KI-trening"},
+  "rule_sale": {"message":"Salg av personopplysninger"},
+  "rule_reuse": {"message":"Gjenbruk av innholdet ditt"},
+  "rule_ads": {"message":"Tilpassede annonser"},
+  "rule_neutral": {"message":"Ingen varsler"},
+  "rule_warn": {"message":"Varsle meg"},
+  "rule_avoid": {"message":"Jeg vil helst unngå dette"},
   "effectiveLabel": {
     "message": "gjelder fra"
   }

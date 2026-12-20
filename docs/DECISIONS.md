@@ -2,6 +2,14 @@
 
 Decisions guide development. A version target records intent. [Release notes](../CHANGELOG.md) record what was built and what the stores have confirmed. Add a dated entry when changing a decision and link the earlier entry.
 
+## 2026-12-20 · Community coverage and GitHub Pages
+
+Keep the [public directory](https://rolfe099-sketch.github.io/Before-You-Agree/) on the project's GitHub Pages address. Source, evidence, issue forms and review history belong in this repository. The generated site lives on the gh-pages branch. No custom domain or separate account system is needed.
+
+Contributors can propose a finding, challenge it, translate it or volunteer to maintain a service. Stars, reactions and maintenance roles confer no approval authority. Require independent public review of the exact record. Recheck after 90 days from capture, even if review happened later. Keep pending, changed, stale and out-of-scope evidence out of automatic summaries. A service listing alone conveys no endorsement.
+
+Ship a validated local copy with each extension release. Keep local detection independent of coverage and avoid background lookups. Country and alert choices are optional. Personalization of on-page cards requires separate opt-in. [Review and publication procedure](../community/README.md).
+
 ## 2026-12-16 · Release evidence
 
 The 0.5.0 packages from [d39161e](https://github.com/rolfe099-sketch/Before-You-Agree/tree/d39161ed0b6fa750f9cfb3a8f07839715c571eaa) were submitted on December 14. Listing pages appeared before approval was confirmed. The Firefox dashboard still displayed Awaiting Review on December 16. The maintainer reported Chrome was still under review.

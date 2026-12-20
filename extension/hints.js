@@ -1,4 +1,4 @@
-// Isolated world. Show only this page's wording, never the user's history.
+// Isolated world. Page wording and labeled public evidence only. Never show history.
 ;(() => {
   const api = globalThis.browser || chrome
   if (globalThis.beforeYouAgree) return
@@ -163,6 +163,13 @@
         }
       }
     }
+    const service=Coverage.service(page.site)
+    const directory=button(service ? byaText('communityService',service.name) : byaText('communityExplore'),
+      ()=>api.runtime.sendMessage({directory:service?.id || ''}).catch(()=>{}))
+    body.append(node('hr',''),directory)
+    if(service) communityCard(service,true).then(block=>{
+      if (page===active && block.childElementCount) body.prepend(block)
+    })
     fold(false)
   }
   function evidence(container,label,text) {

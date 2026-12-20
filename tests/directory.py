@@ -1,0 +1,68 @@
+"""Run against the local static build at a nested Pages path. Never posts to GitHub."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import threading
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if not self.path.startswith('/pages/'):
+            return self.send_error(404)
+        self.path = self.path[6:]
+        super().do_GET()
+
+    def log_message(self, *args):
+        pass
+
+
+def run():
+    handler = partial(Handler, directory=ROOT/'build/pages')
+    with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as engine:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        browser = engine.chromium.launch(channel='chromium')
+        for width in (1230, 375):
+            page = browser.new_page(viewport={'width':width,'height':850})
+            page.set_default_timeout(4000)
+            errors = []
+            page.on('pageerror',lambda err: errors.append(str(err)))
+            page.on('request',lambda req: errors.append(req.url) if not req.url.startswith('http://127.0.0.1:') else None)
+            page.goto(f'http://127.0.0.1:{server.server_port}/pages/')
+            page.screenshot(path=ROOT/f'build/directory-{width}.png')
+            assert page.locator('#rows a').count() >= 25
+            assert page.evaluate('document.body.scrollWidth<=innerWidth')
+            page.fill('#search','netflix')
+            page.click('#rows a')
+            assert page.url.endswith('/pages/services/netflix/')
+            page.wait_for_load_state('load')
+            assert not errors, errors
+            page.locator('blockquote').first.wait_for()
+            page.get_by_text('Suggest correction').first.click()
+            page.fill('[name=evidence]','Synthetic example for a test')
+            page.click('#draft button')
+            assert 'Synthetic example' in page.input_value('#result')
+            assert 'Synthetic' not in page.get_attribute('#issue','href')
+            assert page.evaluate('document.querySelector("dialog").scrollWidth<=document.querySelector("dialog").clientWidth')
+            page.click('#close')
+            page.get_by_text('Contribute a finding',exact=True).last.click()
+            page.fill('[name=url]','https://netflix.com.example.org/private?q=test')
+            page.fill('[name=quote]','Example wording just for testing.')
+            page.fill('[name=summary]','A synthetic example')
+            page.fill('[name=action]','Read the source')
+            page.click('#draft button')
+            assert page.locator('#draft').is_visible()
+            page.fill('[name=url]','https://help.netflix.com/legal/termsofuse')
+            page.click('#draft button')
+            assert '"service": "netflix"' in page.input_value('#result')
+            assert not errors, errors
+            print('PASS directory',width)
+            page.close()
+        browser.close()
+        server.shutdown()
+
+
+if __name__ == '__main__':
+    run()

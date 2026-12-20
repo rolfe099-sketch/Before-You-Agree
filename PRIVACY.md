@@ -1,8 +1,16 @@
-# Privacy notice for Before You Agree 0.5.0 and the 0.6.0 development build
+# Privacy notice for Before You Agree
 
 For privacy questions contact [privacy@eriksenlabs.com](mailto:privacy@eriksenlabs.com). Emailing Eriksen Labs shares your address and message with us. Avoid including identifying information or agreements.
 
 The extension has no accounts, analytics, remote models, advertising SDKs or developer-operated backend. It does not send your policies, email text, watch list or history to the project. It does not read the browser cookie jar or access an email account.
+
+## Community coverage in the 0.7 development build
+
+The extension matches the current host against a packaged directory locally. It never sends a browsing history or a lookup to GitHub. The optional country code, five alert preferences and choice to personalize on-page cards are saved in local extension storage. On-page personalization starts off. Websites may infer information from a card's presence or size. Reset country and alerts in Settings. Deleting a policy copy leaves preferences intact.
+
+The public dashboard is a separate website on GitHub Pages. Visiting it or following external links makes a normal request to the destination, which can see the requested page and your IP address. Only the public website offers **Load GitHub activity**, which requests public repository and issue data from GitHub when selected.
+
+The contribution form starts with public directory data. It never imports your saved agreements or the current page text. It prepares drafts in memory and clears them when you close the form. Copying puts the draft on your system clipboard. The GitHub link includes the draft title, including the service name. You decide whether to paste the body and publish it. Public posts identify your GitHub account. Keep personal and account information out of the form. Separate directory credit is optional.
 
 ## Installation
 
@@ -18,7 +26,7 @@ The Privacy dashboard reads registered scripts and current browser grants. It di
 
 - Open the toolbar popup to inspect the active web page. The scanner looks at headings, visible text, legal links, banner controls and signs of a registration form. It checks whether a marketing-related checkbox is selected. It does not read typed input values. A review tab reads the source tab again, so check the result before saving.
 - Opening a linked policy is a normal visit to that website. Its operator can see the visit. **Review linked agreements** requests up to six eligible documents on the same origin. Requests omit credentials and referrers and refuse redirects. The site can still see your IP address and the requested paths. These public responses may differ from signed-in text. The extension keeps them in the page’s isolated script memory for the current review. Dismiss the card and close any review tabs to discard them.
-- If you enable on-page summaries, a script on permitted main pages checks for notices on load and when page content changes. It summarizes visible signup, policy and cookie wording locally. No links load automatically. A site may detect or interfere with the card. It contains no saved history or preferences. An existing opt-in for automatic hints enables these cards after upgrading. Disable it in Privacy to unregister the script and request removal of the host permissions. Reload existing tabs to clear active scripts.
+- If you enable on-page summaries, a script on permitted main pages checks for notices on load and when page content changes. It summarizes visible signup, policy and cookie wording locally. No links load automatically. A site may detect or interfere with the card. It contains no saved history or starred topics. Only an additional opt-in lets community alerts reflect your country and preferences. An existing opt-in for automatic hints enables these cards after upgrading. Disable it in Privacy to unregister the script and request removal of the host permissions. Reload existing tabs to clear active scripts.
 - Pasted policy text and announcement excerpts are processed in the review tab. The email field is never added to an extension storage record. Avoid pasting identifying information. Browser features such as form restoration and clipboard history are outside this extension’s control.
 
 ## What stays on your device

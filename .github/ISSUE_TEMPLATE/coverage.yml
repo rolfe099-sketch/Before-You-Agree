@@ -1,0 +1,18 @@
+name: Community coverage
+description: Propose a finding, correction, verification, translation or service to maintain.
+title: "[Coverage] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [Prepare a draft](https://rolfe099-sketch.github.io/Before-You-Agree/) or describe a public service below.
+        Your post and GitHub name will be public. Use only public policy links and excerpts of up to 25 words.
+        Leave out private URLs, screenshots, account data, emails and saved agreements.
+        [Report security concerns privately](https://github.com/rolfe099-sketch/Before-You-Agree/security/advisories/new).
+  - type: textarea
+    id: contribution
+    attributes:
+      label: Contribution
+      description: Paste the reviewed draft here. Mention any conditions, region or language that affect the finding.
+    validations:
+      required: true

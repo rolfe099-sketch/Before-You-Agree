@@ -112,6 +112,17 @@ test('preserve a starred billing classification in Policy Memory price changes',
   assert.match(Policy.changeSummary(result),/Amount changed from \$9\.99 to \$12\.99/)
 })
 
+test('pair reordered billing figures only when the wording and units identify each fee',()=>{
+  const before='We charge a monthly fee of $10. We charge a processing fee of 3%.'
+  const after='We charge a processing fee of 5%. We charge a monthly fee of $12.'
+  const compare=text=>Policy.diff(before,text,['billing']).groups
+  assert.deepEqual(compare(after).map(Policy.changeSummary),[
+    'Amount changed from $10 to $12', 'Amount changed from 3% to 5%'
+  ])
+  assert.equal(compare(after.replace('$12','€12')).length,1)
+  assert.equal(compare(after.replace('5%','5% or $1')).length,1)
+})
+
 test('hardware can carry a real fee or cancellation right',()=>{
   const from='You will be charged a 3% processing fee for replacement batteries.'
   const to=from.replace('3%', '5%')

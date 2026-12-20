@@ -1,4 +1,6 @@
 const results = $('results')
+const explore = action(byaText('communityExplore'),()=>api.tabs.create({url:api.runtime.getURL('community/index.html')}))
+$('coverage').append(explore)
 function openReader(hash) {
   return api.tabs.create({ url: api.runtime.getURL('reader.html') + '#' + hash })
 }
@@ -39,6 +41,12 @@ async function run() {
   const {priorities = []} = await api.storage.local.get('priorities')
   message('')
   $('site').textContent = page.site
+  const service=Coverage.service(page.site)
+  if(service) {
+    explore.textContent=byaText('communityService',service.name)
+    explore.onclick=()=>api.tabs.create({url:api.runtime.getURL('community/index.html')+'#'+service.id})
+    $('coverage').prepend(await communityCard(service,false))
+  }
   if (page.embedded) results.append(el('p',byaText('cookieFrame'),'warning'))
   if (page.banner && !page.policyDialog) showCookies(page.banner, priorities)
   if (page.document) {
@@ -71,7 +79,7 @@ async function run() {
         try {
           const target = {tabId:tab.id}
           await api.scripting.executeScript({target,func:()=>{ globalThis.byaManual = true }})
-          await api.scripting.executeScript({target,files:['i18n.js','plain.js','engine.js','scan.js','agreements.js','hints.js']})
+          await api.scripting.executeScript({target,files:['i18n.js','plain.js','engine.js','scan.js','agreements.js','community/catalog.js','community/directory.js','coverage.js','hints.js']})
           const [result] = await api.scripting.executeScript({target,args:[tab.url,page.links],func:(url,links)=>{
             if (location.href !== url || JSON.stringify(scanPage('inline')?.links)!==JSON.stringify(links)) return false
             globalThis.beforeYouAgree()

@@ -17,6 +17,14 @@ Before You Agree helps you understand cookie choices, privacy policies and terms
 
 [Permissions](docs/ARCHITECTURE.md#permissions) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Roadmap](docs/ROADMAP.md) · [Contribute](CONTRIBUTING.md)
 
+## Help check a policy
+
+[Browse the community dashboard](https://rolfe099-sketch.github.io/Before-You-Agree/) · [Check the Netflix example](https://rolfe099-sketch.github.io/Before-You-Agree/services/netflix/) · [How review works](community/README.md)
+
+Pick a service, compare a short excerpt with the linked public policy, then suggest a correction, translate it or offer to keep it up to date. You can prepare a contribution in your browser without writing code. GitHub posts are public. Keep personal information and saved agreements out of drafts.
+
+The 0.7 development build includes an offline copy of the directory. Pending and expired findings stay out of automatic summaries. A reviewed finding covers one policy clause and may depend on your region or plan. Check the current wording before deciding.
+
 ## See the summary where you decide
 
 Our [acceptance criterion](docs/TESTING.md#summary-acceptance-criterion) asks whether the first view tells you what you would agree to, what else you can do and what remains unknown. Please [report a miss](docs/RESEARCH.md) if a summary only repeats the page.
