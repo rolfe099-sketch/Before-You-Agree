@@ -1,5 +1,11 @@
 # Decision log
 
+## 2026-12-20 · Release candidate checks
+
+Preserve the original commit from #15 in #16 and regenerate both conflicting reports. Keep unreviewed findings disabled. Chromium and Firefox fixture checks passed. The Chromium harness now waits for the reader tab to open. An offline Chromium restart with an unpacked build from the v0.6.0 tag preserved a saved policy, priorities and access state. Run `python tests/upgrade.py` to repeat. Signed Firefox upgrades remain unverified.
+
+The read-only Chromium spot check (`python tests/public/release.py --live`) saw the AliExpress banner and privacy document. Vipps yielded one highlight and Telenor none. Condelica returned HTTP 403. After an en-US retry, Netflix and Dropbox included the target wording in the first three highlights. Spotify contained its target deeper in the source. Microsoft, FINN and Discord timed out on both runs. Live extraction does not establish independent approval or confirm the signup flow.
+
 Decisions guide development. A version target records intent. [Release notes](../CHANGELOG.md) record what was built and what the stores have confirmed. Add a dated entry when changing a decision and link the earlier entry.
 
 ## 2026-12-20 · Public comparison demo

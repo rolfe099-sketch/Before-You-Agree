@@ -2,6 +2,9 @@
 
 ## 0.7.0 · Development preview
 
+- Flag old wording, partial matches and removed clauses when comparing a policy with an update email.
+- Use a neutral AI label for language model improvement without a stated training method. Includes the original [contribution in #15](https://github.com/rolfe099-sketch/Before-You-Agree/pull/15).
+
 - Browse 25 services on the [community dashboard](https://rolfe099-sketch.github.io/Before-You-Agree/) or in the extension. Check sources, propose corrections, translate findings, request coverage or volunteer to maintain a service.
 - Six initial excerpts await independent review. Only current, reviewed findings matching the service and region can supplement page analysis. New alert preferences and on-page personalization start off. No added permissions or background requests.
 - Policy Memory pairs changes to separate prices and percentages when the surrounding wording and units uniquely identify each charge. Ambiguous changes stay together.

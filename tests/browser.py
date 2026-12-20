@@ -68,7 +68,7 @@ def chrome(tmp, source):
         browser.on('page', lambda p: p.on('pageerror', lambda e: print(e, flush=True)))
         captured = False
         popup = False
-        for _ in range(230):
+        for _ in range(450):
             browser.pages[0].wait_for_timeout(200)
             if not results.empty():
                 break
@@ -100,10 +100,13 @@ def chrome(tmp, source):
                         return [r.x+r.width/2,r.y+r.height/2]
                       }}))[0].result
                     }""", first)
-                    demo.mouse.click(x,y)
-                    if not first:
-                        demo.wait_for_timeout(500)
-                        reader = next(p for p in browser.pages if 'reader.html' in p.url)
+                    if first:
+                        demo.mouse.click(x,y)
+                    else:
+                        with browser.expect_page(timeout=5000) as opened:
+                            demo.mouse.click(x,y)
+                        reader = opened.value
+                        reader.wait_for_url('**/reader.html#bundle=*', timeout=5000)
                         reader.locator('#save-all').click(timeout=3500)
                         reader.wait_for_selector('#library .entry',timeout=3500)
                         reader.close()
