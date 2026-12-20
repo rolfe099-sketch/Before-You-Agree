@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>What changed in the fine print? · Before You Agree</title>
+<meta name="description" content="Compare two fictional policies against the update email. Try the local analysis used by Before You Agree for Firefox and Chrome. No installation required.">
+<link rel="canonical" href="https://rolfe099-sketch.github.io/Before-You-Agree/demo/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="What changed in the fine print? Try Before You Agree">
+<meta property="og:description" content="Try three fictional policy changes in your browser. See the old wording, new wording and what the email mentions.">
+<meta property="og:url" content="https://rolfe099-sketch.github.io/Before-You-Agree/demo/">
+<meta property="og:image" content="https://rolfe099-sketch.github.io/Before-You-Agree/demo/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="590">
+<meta property="og:image:alt" content="Fictional update compared with a policy changing data retention from 30 to 365 days.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../mark.svg">
+<link rel="stylesheet" href="../directory.css">
+<link rel="stylesheet" href="demo.css">
+<script defer src="messages.js"></script>
+<script defer src="plain.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="demo.js"></script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="../"><img width="28" height="28" alt="" src="../mark.svg">Before You Agree</a>
+<nav><a href="./" aria-current="page">Try it</a><a href="../">Coverage</a><a href="https://github.com/rolfe099-sketch/Before-You-Agree">GitHub ↗</a></nav></div></header>
+<main class="wrap">
+<div class="hero">
+<div><h1>What changed in the fine print?</h1>
+<p>Compare an update email with the actual policy edits. These examples are fictional.</p></div>
+</div>
+<div class="choices" role="group" aria-label="Choose an example">
+<button class="filter" data-id="retention">Data retention</button>
+<button class="filter" data-id="billing">Subscription fees</button>
+<button class="filter" data-id="training">AI training</button>
+</div>
+<noscript>Enable JavaScript to run this local comparison.</noscript>
+<section class="panel notice" aria-label="Sample message">
+<div><h2>Update email</h2><p id="email"></p></div>
+<label><input type="checkbox" id="full"> Include exact policy wording</label>
+</section>
+<div id="changes" aria-live="polite"></div>
+<div class="actions share">
+<p class="limits">Policy Memory checks wording, topics and figures. It can miss paraphrases. Check the original before deciding.</p>
+<button class="outline" id="share">Copy example link</button>
+</div>
+<p id="feedback" role="status" hidden></p>
+<section class="panel next">
+<div><h2>Compare your own saved policies</h2>
+<p>The extension compares copies you save. You can paste an update message locally without giving it inbox access.</p>
+<div class="actions">
+<a href="https://addons.mozilla.org/en-US/firefox/addon/before-you-agree-eriksen-labs/">Get Firefox add-on ↗</a>
+<a href="https://chromewebstore.google.com/detail/before-you-agree/cladbppeohoogdcaongdncmeogofbgfj">Get Chrome extension ↗</a>
+</div></div>
+<div><h2>Help check one real clause</h2>
+<p>Compare a draft with its public source. Tell us about an exception, a missing condition or a more accurate explanation.</p>
+<div class="actions"><a id="example" href="../services/spotify/">Check a draft</a><a href="../">All services →</a></div></div>
+</section>
+<footer>v0.7 preview · Runs locally with sample text
+<a href="https://github.com/rolfe099-sketch/Before-You-Agree">Star or fork on GitHub ↗</a>
+<a href="https://github.com/rolfe099-sketch/Before-You-Agree/blob/main/PRIVACY.md">Privacy</a>
+<a href="LICENSE.txt">MPL 2.0</a></footer>
+</main></body></html>
