@@ -69,6 +69,36 @@ def run():
             page.fill('[name=url]','https://help.netflix.com/legal/termsofuse')
             page.click('#draft button')
             assert '"service": "netflix"' in page.input_value('#result')
+            page.click('#close')
+            page.click('nav a[href="demo/"]')
+            page.locator('#changes ins').first.wait_for()
+            assert page.url.endswith('/pages/demo/')
+            assert '365' in page.inner_text('#changes ins')
+            assert '30' in page.inner_text('#changes del')
+            assert '365' not in page.inner_text('#email')
+            page.check('#full')
+            assert '365' in page.inner_text('#email')
+            assert page.locator('.exact').count() == 1
+            page.click('[data-id=billing]')
+            page.locator('.change').nth(1).wait_for()
+            assert not page.is_checked('#full')
+            assert page.locator('.exact').count() == 1
+            assert '5%' in page.inner_text('#changes')
+            page.check('#full')
+            assert page.locator('.exact').count() == 2
+            assert page.inner_text('#email').count('$12') == 1
+            page.click('[data-id=training]')
+            page.locator('[data-id=training][aria-pressed=true]').wait_for()
+            assert 'restriction removed' in page.inner_text('#changes')
+            assert page.evaluate('document.body.scrollWidth<=innerWidth')
+            page.goto(page.url.split('#')[0]+'?private=test#billing')
+            page.evaluate("""Object.defineProperty(navigator, 'clipboard', {
+                value:{writeText:async value=>{window.copied=value}}
+            })""")
+            page.click('#share')
+            assert page.evaluate('window.copied') == page.url.split('?')[0]+'#billing'
+            page.click('#example')
+            page.wait_for_url('**/services/netflix/')
             assert not errors, errors
             print('PASS directory',width)
             page.close()

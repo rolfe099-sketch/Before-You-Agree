@@ -22,7 +22,7 @@ jobs:
         run: node tests/accuracy/run.js --check >> "$GITHUB_STEP_SUMMARY"
       - name: Syntax and tests
         run: |
-          for file in extension/*.js website/*.js; do node --check "$file"; done
+          for file in extension/*.js website/*.js website/demo/*.js; do node --check "$file"; done
           node --test tests/*.test.js
       - name: Check repeatable packaging
         run: |

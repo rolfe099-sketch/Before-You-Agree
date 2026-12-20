@@ -97,26 +97,52 @@ def assets():
     return files
 
 
+PAGES = 'https://rolfe099-sketch.github.io/Before-You-Agree/'
+
+
+def demo(out):
+    """Publish the real comparison code on Pages only. No extension APIs are needed."""
+    out.mkdir(parents=True, exist_ok=True)
+    for name in ('index.html', 'demo.css', 'demo.js', 'preview.png'):
+        (out/name).write_bytes((ROOT/'website/demo'/name).read_bytes())
+    for name in ('engine.js', 'plain.js'):
+        (out/name).write_bytes((ROOT/'extension'/name).read_bytes())
+    (out/'LICENSE.txt').write_bytes((ROOT/'LICENSE').read_bytes())
+    catalog_en = read(ROOT/'extension/_locales/en/messages.json')
+    messages = {key: item['message'] for key, item in catalog_en.items()}
+    shim = ('globalThis.byaText = (key,...values) => messages[key].replace(/\\$(\\d)/g, (_,n)=>values[n-1])')
+    (out/'messages.js').write_text('const messages = ' + json.dumps(messages, sort_keys=True) +
+                                   '\n' + shim + '\n', encoding='utf8', newline='\n')
+
+
 def site(out, preview=False):
     out.mkdir(parents=True,exist_ok=True)
+    demo(out/'demo')
     files = assets()
     files['activity.js'] = (ROOT/'website/activity.js').read_bytes()
     page = files['index.html'].decode().replace('</head>', '<script defer src="activity.js"></script></head>')
+    page = page.replace('<nav>', '<nav><a href="demo/">Try it</a>')
     if preview:
         # Issue forms only exist once merged into the default branch.
         page = page.replace('id="issue"', 'id="issue" data-path="/discussions/new?category=ideas&amp;title="')
         page = page.replace('a new issue','a new public discussion').replace('Open GitHub issue','Open GitHub discussion')
+    page = page.replace('</title>', '</title>\n<meta name="description" content="Check public terms and privacy excerpts, review sources or help maintain a service in the Before You Agree directory.">')
     files['index.html'] = page.encode()
     for name,data in files.items():
         (out/name).write_bytes(data)
     (out/'.nojekyll').touch()
+    paths = ['', 'demo/']
     for s in catalog()['services']:
+        paths.append('services/'+s['id']+'/')
         dest = out/'services'/s['id']
         dest.mkdir(parents=True,exist_ok=True)
         page = files['index.html'].decode().replace('<head>', '<head><base href="../../">')
         page = page.replace('<title>', '<title>'+html.escape(s['name'])+' · ')
         page = page.replace('<body>', '<body data-profile="'+s['id']+'">')
         (dest/'index.html').write_text(page,encoding='utf8',newline='\n')
+    entries = ''.join('<url><loc>'+PAGES+path+'</loc></url>\n' for path in paths)
+    (out/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
+                                   entries+'</urlset>\n', encoding='utf8', newline='\n')
 
 
 if __name__ == '__main__':

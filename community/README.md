@@ -37,6 +37,8 @@ After 90 days from capture the finding becomes **Recheck due**. A new check requ
 
 ## Build and publish
 
+The [no-install comparison demo](https://rolfe099-sketch.github.io/Before-You-Agree/demo/) is generated under `build/pages/demo/`. It uses the extension’s comparison code and English messages with three fictional examples. Test the retention, billing and AI cases and the copy button with `python tests/directory.py`. Capture the default example at 1200 × 590 in Chromium to refresh `website/demo/preview.png` if the presentation changes. The extension packages exclude this site-only demo.
+
 The [compiler](../scripts/community.py) uses Python 3.10+ and the standard library. A fresh checkout avoids stale files. Run `python scripts/community.py` and serve only the generated site with `python -m http.server --bind 127.0.0.1 --directory build/pages`. Open [the local directory](http://127.0.0.1:8000/). Use `--preview` on the compiler before the issue form is available on main. With Playwright and Chromium installed, `python tests/directory.py` exercises search, navigation and contribution drafts locally.
 
 Pages publishes the root of the dedicated `gh-pages` branch over HTTPS with no custom domain. To update it after a reviewed merge, use a clean main checkout, run the compiler without the preview flag, and clone the existing gh-pages branch separately. Copy only the generated site including .nojekyll into that checkout, remove obsolete service pages, inspect the staged diff and push a normal commit. Never copy the rest of build, test captures, local profiles, credentials or extension archives. Deployment is manual. The offline directory changes with a new extension build and store update.

@@ -2,6 +2,10 @@
 
 Decisions guide development. A version target records intent. [Release notes](../CHANGELOG.md) record what was built and what the stores have confirmed. Add a dated entry when changing a decision and link the earlier entry.
 
+## 2026-12-20 · Public comparison demo
+
+Use a [no-install demo](https://rolfe099-sketch.github.io/Before-You-Agree/demo/) as the repository website. Visitors can test a concrete comparison and follow a link to check a real public policy. Use the development engine and explicitly fictional inputs. Keep real email and agreement text in the extension. Shared links carry only a preset name. Measure interest through aggregated GitHub traffic and voluntary contributions. No tracking pixels or user identifiers.
+
 ## 2026-12-20 · Community coverage and GitHub Pages
 
 Keep the [public directory](https://rolfe099-sketch.github.io/Before-You-Agree/) on the project's GitHub Pages address. Source, evidence, issue forms and review history belong in this repository. The generated site lives on the gh-pages branch. No custom domain or separate account system is needed.

@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.community import SOURCE, assets, catalog, fingerprint, read, site, validate
+from scripts.community import ROOT, SOURCE, assets, catalog, fingerprint, read, site, validate
 
 
 class DirectoryTest(unittest.TestCase):
@@ -14,6 +14,9 @@ class DirectoryTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             site(root)
+            self.assertNotIn('demo/',local['index.html'].decode())
+            self.assertEqual((root/'demo/engine.js').read_bytes(),(ROOT/'extension/engine.js').read_bytes())
+            self.assertIn('demo/', (root/'sitemap.xml').read_text())
             self.assertEqual(local['catalog.js'], (root/'catalog.js').read_bytes())
             for service in catalog()['services']:
                 page = (root/'services'/service['id']/'index.html').read_text(encoding='utf8')

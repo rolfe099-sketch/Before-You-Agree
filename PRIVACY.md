@@ -8,7 +8,9 @@ The extension has no accounts, analytics, remote models, advertising SDKs or dev
 
 The extension matches the current host against a packaged directory locally. It never sends a browsing history or a lookup to GitHub. The optional country code, five alert preferences and choice to personalize on-page cards are saved in local extension storage. On-page personalization starts off. Websites may infer information from a card's presence or size. Reset country and alerts in Settings. Deleting a policy copy leaves preferences intact.
 
-The public dashboard is a separate website on GitHub Pages. Visiting it or following external links makes a normal request to the destination, which can see the requested page and your IP address. Only the public website offers **Load GitHub activity**, which requests public repository and issue data from GitHub when selected.
+The public dashboard and interactive demo are hosted on GitHub Pages. Visiting them or following external links makes a normal request to the destination, which can see the requested page and your IP address. Only the public dashboard offers **Load GitHub activity**, which requests public repository and issue data from GitHub when selected.
+
+The demo runs the comparison code in your browser on three fictional examples. It cannot open your email, extension data or saved policies. Copying an example link puts the public demo address and a preset name on your clipboard. The link excludes query parameters. The project adds no analytics to the demo.
 
 The contribution form starts with public directory data. It never imports your saved agreements or the current page text. It prepares drafts in memory and clears them when you close the form. Copying puts the draft on your system clipboard. The GitHub link includes the draft title, including the service name. You decide whether to paste the body and publish it. Public posts identify your GitHub account. Keep personal and account information out of the form. Separate directory credit is optional.
 
