@@ -114,7 +114,13 @@ def chrome(tmp, source):
                     page.evaluate("document.title = 'Inline clicked'" if first else "document.title = 'Bundle saved'")
                     break
                 if not popup and page.url.startswith('chrome-extension:') and page.title() == 'Popup ready':
+                    # A background iframe can stop receiving animation frames while
+                    # Playwright waits for its bounds to stabilize. Restore the fixture
+                    # tab before the next scan so the active site stays unchanged.
+                    signup = next(p for p in browser.pages if p.url.endswith('/signup.html'))
+                    page.bring_to_front()
                     page.frame_locator('iframe').locator('body.popup').screenshot(path=ROOT / 'build/popup.png')
+                    signup.bring_to_front()
                     page.evaluate("document.title = 'Popup captured'")
                     popup = True
                 if not captured and page.url.startswith('chrome-extension:') and page.title() == 'Comparison ready':
