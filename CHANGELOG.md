@@ -1,21 +1,25 @@
 # Release notes
 
-## 0.7.0 · Development preview
+## [0.7.0](https://github.com/rolfe099-sketch/Before-You-Agree/releases/tag/v0.7.0) · December 21, 2026
 
-- Flag old wording, partial matches and removed clauses when comparing a policy with an update email.
-- Use a neutral AI label for language model improvement without a stated training method. Includes the original [contribution in #15](https://github.com/rolfe099-sketch/Before-You-Agree/pull/15).
+At release, [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/before-you-agree-eriksen-labs/) listed 0.7.0 and the [Chrome Web Store](https://chromewebstore.google.com/detail/before-you-agree/cladbppeohoogdcaongdncmeogofbgfj) listed 0.6.0. [Source, browser ZIPs and checksums](https://github.com/rolfe099-sketch/Before-You-Agree/releases/tag/v0.7.0) · [Changes since 0.6.0](https://github.com/rolfe099-sketch/Before-You-Agree/compare/v0.6.0...v0.7.0)
 
-- Browse 25 services on the [community dashboard](https://rolfe099-sketch.github.io/Before-You-Agree/) or in the extension. Check sources, propose corrections, translate findings, request coverage or volunteer to maintain a service.
-- Six initial excerpts await independent review. Only current, reviewed findings matching the service and region can supplement page analysis. New alert preferences and on-page personalization start off. No added permissions or background requests.
-- Policy Memory pairs changes to separate prices and percentages when the surrounding wording and units uniquely identify each charge. Ambiguous changes stay together.
-- Includes the unreleased 0.6.1 work below.
+### What changed
 
-## 0.6.1 · Unreleased
-
+- Compare a pasted update email with the previous and current policies. Policy Memory flags earlier wording, partial matches and removed clauses. It separates changes to prices and percentages when the wording and units uniquely identify each charge. [Try the billing example](https://rolfe099-sketch.github.io/Before-You-Agree/demo/#billing).
+- Browse 25 services offline or on the [community dashboard](https://rolfe099-sketch.github.io/Before-You-Agree/). Check one clause, suggest a correction or translate an explanation. The first six findings remain outside automatic summaries until independently reviewed. Directory credit is optional.
+- Distinguish payment charges from battery charging. Thanks to [Andrés for #7](https://github.com/rolfe099-sketch/Before-You-Agree/pull/7), integrated in [#14](https://github.com/rolfe099-sketch/Before-You-Agree/pull/14).
+- Use a neutral AI label when a policy mentions improving language models without specifying training. Thanks to [Saurav for #15](https://github.com/rolfe099-sketch/Before-You-Agree/pull/15).
 - Distinguish necessary, selected and all cookies. Explain supported Accept and Reject statements together and flag signup confirmations that use “I have read and agree”.
 - Recognize more unmarked consent banners and visible controls in open shadow roots. When a visible frame title identifies cookie settings, explain that the choices inside are unread.
 - Keep signup or policy information alongside cookie choices. Prioritize a billing detail on terms pages with a banner when one is available.
-- Add English and Norwegian Bokmål guidance and browser regression checks. Permissions and the top-frame boundary are unchanged.
+- Add English and Norwegian Bokmål guidance. Community alerts start off. There are no new permissions or background requests.
+
+The cookie and signup changes planned for 0.6.1 shipped in 0.7.0. There was no separate 0.6.1 release.
+
+### Verification
+
+Both unsigned packages rebuilt byte-for-byte from the [release source](https://github.com/rolfe099-sketch/Before-You-Agree/tree/385abb1bd5a8de22d7dcb52261c5efe54c3ee825). Chromium and Firefox passed the [browser checks](docs/TESTING.md). The [synthetic cases](docs/ACCURACY.md) test specific examples and cannot establish accuracy on unfamiliar policies.
 
 ## [0.6.0](https://github.com/rolfe099-sketch/Before-You-Agree/releases/tag/v0.6.0) · December 18, 2026
 

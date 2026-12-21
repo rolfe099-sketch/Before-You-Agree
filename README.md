@@ -8,11 +8,11 @@ Before You Agree explains cookie choices and signup terms in Firefox and Chrome.
 
 **[Try the comparison in your browser](https://rolfe099-sketch.github.io/Before-You-Agree/demo/)** · [Check one public clause](https://rolfe099-sketch.github.io/Before-You-Agree/services/netflix/) · [Contribute](CONTRIBUTING.md)
 
-The interactive v0.7 preview runs the project's comparison code on fictional policies. No installation, inbox access or personal text needed.
+In the [billing demo](https://rolfe099-sketch.github.io/Before-You-Agree/demo/#billing), the email mentions a price increase. Can you spot the fee change it leaves out? The demo uses fictional policies and the extension’s comparison code. No installation or personal text needed.
 
-[![Install Before You Agree from Firefox Add-ons](docs/install-firefox.svg)](https://addons.mozilla.org/en-US/firefox/addon/before-you-agree-eriksen-labs/) [![Install Before You Agree from the Chrome Web Store](docs/install-chrome.svg)](https://chromewebstore.google.com/detail/before-you-agree/cladbppeohoogdcaongdncmeogofbgfj)
+[![Install Before You Agree v0.7.0 from Firefox Add-ons](docs/install-firefox.svg)](https://addons.mozilla.org/en-US/firefox/addon/before-you-agree-eriksen-labs/) [![Install Before You Agree v0.6.0 from the Chrome Web Store](docs/install-chrome.svg)](https://chromewebstore.google.com/detail/before-you-agree/cladbppeohoogdcaongdncmeogofbgfj)
 
-**[What’s new in v0.6.0](https://github.com/rolfe099-sketch/Before-You-Agree/releases/tag/v0.6.0)** · [First install](#first-install) · [Local tests](docs/TESTING.md) · [Development build](#install-a-development-build)
+**[What’s new in v0.7.0](https://github.com/rolfe099-sketch/Before-You-Agree/releases/tag/v0.7.0)** · [First install](#first-install) · [Local tests](docs/TESTING.md) · [Development build](#install-a-development-build)
 
 [![Checks](https://github.com/rolfe099-sketch/Before-You-Agree/actions/workflows/check.yml/badge.svg)](https://github.com/rolfe099-sketch/Before-You-Agree/actions/workflows/check.yml)
 [![License MPL 2.0](https://img.shields.io/badge/license-MPL%202.0-146958)](LICENSE)
@@ -27,7 +27,7 @@ The interactive v0.7 preview runs the project's comparison code on fictional pol
 
 [Pick a no-code review](https://github.com/rolfe099-sketch/Before-You-Agree/issues?q=is%3Aissue+is%3Aopen+label%3A%22policy+review%22). Each task asks one question and links to a public policy and a proposed explanation. Read the surrounding paragraphs. If something is missing, tell us on the issue. If you independently checked the whole finding, use **Files changed → Review changes** on the linked pull request. GitHub posts are public. Keep personal information and saved agreements out of drafts.
 
-The 0.7 development build includes an offline copy of the directory. Pending and expired findings stay out of automatic summaries. A reviewed finding covers one policy clause and may depend on your region or plan. Check the current wording before deciding.
+Version 0.7.0 includes an offline directory of 25 services. The first six findings are awaiting independent review. Pending and expired findings stay out of automatic summaries. Reviewers can [opt in to directory credit](community/README.md#help-without-writing-code).
 
 ## See the summary where you decide
 
@@ -41,7 +41,9 @@ The first card uses visible wording. **Review linked agreements** requests eligi
 
 ## First install
 
-Install **v0.6.0** from [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/before-you-agree-eriksen-labs/) or the [Chrome Web Store](https://chromewebstore.google.com/detail/before-you-agree/cladbppeohoogdcaongdncmeogofbgfj) for automatic updates. Start with the toolbar to review a page, or choose **Privacy → Selected websites** for automatic summaries.
+Install from [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/before-you-agree-eriksen-labs/) or the [Chrome Web Store](https://chromewebstore.google.com/detail/before-you-agree/cladbppeohoogdcaongdncmeogofbgfj) for automatic updates. On December 21, 2026, Firefox listed **v0.7.0** and Chrome listed **v0.6.0**. Chrome users can [browse the community directory online](https://rolfe099-sketch.github.io/Before-You-Agree/).
+
+Start with the toolbar to review a page, or choose **Privacy → Selected websites** for automatic summaries.
 
 A short welcome opens once on installation. **Skip setup** goes straight to Policy Memory and discards draft stars. Any website permission you already approved remains active. Existing users can reopen the guide from **Settings → Revisit setup**.
 
@@ -93,7 +95,7 @@ Try the [subscription example](https://rolfe099-sketch.github.io/Before-You-Agre
 
 ## Install a development build
 
-For the exact v0.6.0 source, unsigned browser ZIPs and SHA-256 checksums, see the [GitHub release](https://github.com/rolfe099-sketch/Before-You-Agree/releases/tag/v0.6.0). The commands below build the current development branch.
+The [v0.7.0 release](https://github.com/rolfe099-sketch/Before-You-Agree/releases/tag/v0.7.0) includes the source archive, unsigned browser ZIPs and SHA-256 checksums. To reproduce that release, extract `before-you-agree-0.7.0-source.zip` and run `python scripts/build.py` from the extracted directory. Compare the printed hashes with `SHA256SUMS.txt`. The commands below build the current development branch.
 
 You need Git and Python 3.10 or newer. No package installation or API key is required. Downloading and extracting the [repository ZIP](https://github.com/rolfe099-sketch/Before-You-Agree/archive/refs/heads/main.zip) also works.
 
