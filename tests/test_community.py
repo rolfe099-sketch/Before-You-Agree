@@ -42,11 +42,26 @@ class DirectoryTest(unittest.TestCase):
             (root/'services.json').write_bytes((SOURCE/'services.json').read_bytes())
             row = dict(read(SOURCE/'findings/netflix-billing.json'),credit='writer')
             (root/'findings/example.json').write_text(json.dumps(row))
+            (root/'reviews.json').write_text('{}')
+            for task in [dict(pr=1,issue=2),dict(pr=True,issue=2),dict(pr=1,issue=1),
+                         dict(pr='https://example.org',issue=2),dict(pr=-1,issue=2)]:
+                (root/'tasks.json').write_text(json.dumps(dict(example=task)))
+                if type(task['pr']) == int and task == dict(pr=1,issue=2):
+                    catalog(root)
+                else:
+                    with self.assertRaises(ValueError):
+                        catalog(root)
+            (root/'tasks.json').write_text(json.dumps(dict(example=dict(pr=1,issue=2))))
             review = dict(author='writer', reviewer='reader', date=row['captured'], digest=fingerprint(row),
                           link='https://github.com/rolfe099-sketch/Before-You-Agree/pull/1#pullrequestreview-1')
-            for r in [review,dict(review,reviewer='WRITER'),dict(review,digest='0'*64)]:
+            (root/'reviews.json').write_text(json.dumps(dict(example=review)))
+            with self.assertRaises(ValueError):
+                catalog(root)
+            (root/'tasks.json').write_text('{}')
+            for r in [review,dict(review,showCredit=True),dict(review,showCredit='true'),
+                      dict(review,reviewer='WRITER'),dict(review,digest='0'*64)]:
                 (root/'reviews.json').write_text(json.dumps(dict(example=r)))
-                if r == review:
+                if r in [review,dict(review,showCredit=True)]:
                     catalog(root)
                 else:
                     with self.assertRaises(ValueError):

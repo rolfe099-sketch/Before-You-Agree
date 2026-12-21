@@ -1,0 +1,26 @@
+{
+  "netflix-billing": {
+    "pr": 18,
+    "issue": 19
+  },
+  "discord-sharing": {
+    "pr": 20,
+    "issue": 21
+  },
+  "spotify-retention": {
+    "pr": 22,
+    "issue": 23
+  },
+  "microsoft-ads": {
+    "pr": 24,
+    "issue": 25
+  },
+  "dropbox-billing": {
+    "pr": 26,
+    "issue": 27
+  },
+  "finn-rights": {
+    "pr": 28,
+    "issue": 29
+  }
+}

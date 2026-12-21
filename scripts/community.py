@@ -59,6 +59,9 @@ def fingerprint(row):
 def catalog(source=SOURCE):
     services = read(source/'services.json')
     reviews = read(source/'reviews.json')
+    tasks = read(source/'tasks.json') if (source/'tasks.json').exists() else {}
+    require(isinstance(tasks,dict), 'Expected tasks keyed by finding')
+    numbers = set()
     lookup, hosts = {}, set()
     for s in services:
         require(set(s) == {'id','name','host','category','maintainer'}, 'Check service fields')
@@ -75,14 +78,23 @@ def catalog(source=SOURCE):
         validate(row,s)
         require(re.fullmatch(r'[a-z0-9-]+',path.stem), 'Check file name')
         review = reviews.pop(path.stem,None)
+        task = None
+        if path.stem in tasks:
+            task = tasks.pop(path.stem)
+            require(review is None and isinstance(task,dict) and set(task)=={'issue','pr'}, 'Invalid review task')
+            for number in task.values():
+                require(type(number) is int and 0 < number < 2**53 and number not in numbers, 'Invalid GitHub number')
+                numbers.add(number)
         if review is not None:
-            require(set(review)=={'digest','reviewer','date','link','author'}, 'Invalid approval fields')
+            require(set(review)-{'showCredit'}=={'digest','reviewer','date','link','author'} and
+                    type(review.get('showCredit',False)) is bool, 'Invalid approval fields')
             require(fingerprint(row)==review['digest'], 'Re-review changed evidence')
             require(all(re.fullmatch(HANDLE,review[k]) for k in ('author','reviewer')) and
                     review['reviewer'].lower() not in (review['author'].lower(),row['credit'].lower()), 'Independent reviewer required')
             require(re.fullmatch(r'https://github\.com/rolfe099-sketch/Before-You-Agree/pull/\d+#pullrequestreview-\d+', review['link']), 'Public review required')
             require(date.fromisoformat(row['captured']) <= date.fromisoformat(review['date']) <= date.today(), 'Check review date')
-        s['findings'].append(dict(row,key=path.stem,review=review))
+        s['findings'].append(dict(row,key=path.stem,review=review,task=task))
+    require(not tasks, 'Unknown finding in task list')
     require(not reviews, 'Unknown finding in review register')
     return dict(services=services,topics=TOPICS,kinds=KINDS)
 

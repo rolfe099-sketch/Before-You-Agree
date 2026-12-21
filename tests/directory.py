@@ -52,6 +52,13 @@ def run():
             page.wait_for_load_state('load')
             assert not errors, errors
             page.locator('blockquote').first.wait_for()
+            for task in page.locator('.task').all():
+                assert task.locator('a').count() == 3
+                assert task.locator('a[rel~="noreferrer"][target="_blank"]').count() == 3
+                assert task.locator('a[href*="/pull/"][href$="/files"]').count() == 1
+                assert task.locator('a[href*="/issues/"]').count() == 1
+                assert page.evaluate('document.body.scrollWidth<=innerWidth')
+            page.screenshot(path=ROOT/f'build/task-{width}.png',full_page=True)
             page.get_by_text('Suggest correction').first.click()
             page.fill('[name=evidence]','Synthetic example for a test')
             page.click('#draft button')
