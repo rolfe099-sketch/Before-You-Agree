@@ -1,5 +1,9 @@
 # Decision log
 
+## 2026-12-21 · Publish 0.7.0
+
+Tag [385abb1](https://github.com/rolfe099-sketch/Before-You-Agree/commit/385abb1bd5a8de22d7dcb52261c5efe54c3ee825) so the source matches the tested packages. Publish the three ZIPs and their checksums together. Update installation badges separately from the tag to reflect each public store listing. Keep all six draft findings out of automatic summaries pending independent review.
+
 ## 2026-12-21 · Independent policy reviews
 
 Pair each candidate with a focused issue and a one-file PR. Start with Netflix, Discord, Spotify, Microsoft, Dropbox and FINN (#18–#29). An issue can collect corrections. Approval still requires an independent reviewer on the exact revision and a maintainer check. See [review and promotion](../community/README.md#review-and-promotion).
