@@ -25,7 +25,7 @@ The interactive v0.7 preview runs the project's comparison code on fictional pol
 
 [Browse the community dashboard](https://rolfe099-sketch.github.io/Before-You-Agree/) · [Check the Netflix example](https://rolfe099-sketch.github.io/Before-You-Agree/services/netflix/) · [How review works](community/README.md)
 
-Pick a service, compare a short excerpt with the linked public policy, then suggest a correction, translate it or offer to keep it up to date. You can prepare a contribution in your browser without writing code. GitHub posts are public. Keep personal information and saved agreements out of drafts.
+[Pick a no-code review](https://github.com/rolfe099-sketch/Before-You-Agree/issues?q=is%3Aissue+is%3Aopen+label%3A%22policy+review%22). Each task asks one question and links to a public policy and a proposed explanation. Read the surrounding paragraphs. If something is missing, tell us on the issue. If you independently checked the whole finding, use **Files changed → Review changes** on the linked pull request. GitHub posts are public. Keep personal information and saved agreements out of drafts.
 
 The 0.7 development build includes an offline copy of the directory. Pending and expired findings stay out of automatic summaries. A reviewed finding covers one policy clause and may depend on your region or plan. Check the current wording before deciding.
 

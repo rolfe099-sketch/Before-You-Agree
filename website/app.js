@@ -76,7 +76,8 @@ function renderService(s) {
   actions.append(button('Contribute a finding',()=>openDraft('New finding',s),''),
     s.maintainer?link('Maintained by @'+s.maintainer,'https://github.com/'+s.maintainer):button('Adopt this service',()=>openDraft('Adopt service',s)),
     link('Open requests ↗',repo+'/issues?q='+encodeURIComponent('is:issue is:open in:title "'+s.name+'"')))
-  panel.append(back,node('h1',s.name),node('p',s.host+' · '+s.category),actions)
+  panel.append(back,node('h1',s.name),node('p',s.host+' · '+s.category))
+  if(!Coverage.needsReviewer(s)) panel.append(actions)
   if(!s.findings.length) panel.append(node('p','No findings yet. Help by citing one short passage from a public policy.','panel'))
   for(const f of s.findings) {
     const section=node('article',null,'panel')
@@ -84,22 +85,37 @@ function renderService(s) {
     const line=node('div',null,'actions')
     line.append(badge(state),node('b',f.kind+' · '+f.topic))
     section.append(line)
-    if(state!=='Reviewed') section.append(node('p',state==='Recheck due'?
+    if(state!=='Reviewed' && !f.task) section.append(node('p',state==='Recheck due'?
       'This evidence is due for another check. Read the current source before relying on it.':
       'This draft needs an independent check. Read the current source before relying on it.'))
     section.append(node('h2',f.summary),node('p',f.action),
       node('blockquote',f.quote),node('p','Captured '+f.captured+' · '+f.language.toUpperCase()+' · Region '+f.region+' · Version '+(f.version||'unknown'),'muted'))
     const links=node('div',null,'actions')
-    links.append(link('Read public source ↗',f.url),button('Verify evidence',()=>openDraft('Verify evidence',s,f)),
-      button('Suggest correction',()=>openDraft('Correction',s,f)),button('Translate',()=>openDraft('Translation',s,f),'plain'))
+    if(f.task && !f.review) {
+      const task=node('section',null,'task')
+      task.append(node('h3','Help check this summary'))
+      const steps=node('div',null,'actions')
+      steps.append(link('1. Read the public source ↗',f.url),
+        link('2. Review proposed wording #'+f.task.pr+' ↗',repo+'/pull/'+f.task.pr+'/files'))
+      task.append(steps,node('p','Check nearby exceptions against the proposed wording on GitHub. It may differ from this draft. No coding required.'),
+        node('p','If the full finding matches, choose Review changes → Approve and mention the section and region you checked. Unsure? Leave a comment.','muted'),
+        link('Ask a question or follow progress #'+f.task.issue+' ↗',repo+'/issues/'+f.task.issue),
+        node('p','GitHub shows your username. Include “Credit me” in your review for a directory credit. Share public wording only.','muted'))
+      section.append(task)
+    } else {
+      links.append(link('Read public source ↗',f.url),button('Verify evidence',()=>openDraft('Verify evidence',s,f)))
+    }
+    links.append(button('Suggest correction',()=>openDraft('Correction',s,f)),button('Translate',()=>openDraft('Translation',s,f),'plain'))
     section.append(links)
     const meta=node('p',null,'muted')
     if(f.review) meta.append(link('Review on '+f.review.date+' ↗',f.review.link),' · ',
       link('Revision history ↗',repo+'/commits/main/community/findings/'+f.key+'.json'))
+    if(f.review?.showCredit) meta.append(' · Reviewed by @'+f.review.reviewer)
     if(f.credit) meta.append(' Contributed by @'+f.credit)
     section.append(meta)
     panel.append(section)
   }
+  if(Coverage.needsReviewer(s)) panel.append(actions)
 }
 function field(title,key,type='text',initial='',optional=false) {
   const label=node('label',title)
@@ -231,7 +247,10 @@ for(const value of ['', 'Needs review','Reviewed','Recheck due','Not covered']) 
 const credits=new Map()
 for(const s of services) {
   if(s.maintainer) credits.set(s.maintainer,'Service maintainer')
-  for(const f of s.findings) if(f.credit && f.review && !credits.has(f.credit)) credits.set(f.credit,'Policy contributor')
+  for(const f of s.findings) {
+    if(f.credit && f.review && !credits.has(f.credit)) credits.set(f.credit,'Policy contributor')
+    if(f.review?.showCredit && !credits.has(f.review.reviewer)) credits.set(f.review.reviewer,'Policy reviewer')
+  }
 }
 for(const [name,role] of credits) {
   const p=node('p')

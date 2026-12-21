@@ -20,5 +20,8 @@ globalThis.Coverage = (() => {
     const value = prefs[f.effect]
     return state(f)==='Reviewed' && f.effect && ['warn','avoid'].includes(value) ? value : null
   }
-  return {state,service,relevant,preference}
+  function needsReviewer(service) {
+    return service.findings.some(f=>f.task && !f.review)
+  }
+  return {state,service,relevant,preference,needsReviewer}
 })()

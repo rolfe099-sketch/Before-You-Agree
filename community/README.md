@@ -5,11 +5,11 @@
 ## Help without writing code
 
 1. Choose a service marked **Needs review**. Open its public source in a signed-out window. Check the excerpt and the paragraphs around it. Watch for plan, age, location and cancellation exceptions.
-2. Choose **Verify evidence**, **Suggest correction** or **Translate**. Say which document, language and region you checked. For a new finding, cite one public passage of 10 characters to 25 words. Explain a practical consequence and a next step.
-3. Preview the draft. Remove personal information, private URLs, screenshots, correspondence and account details. Copy it and open GitHub. The link includes the title. Paste the body, review it and post it yourself. During the preview, the public site opens GitHub Discussions. The issue form becomes available after merge and republication.
+2. For an [open review task](https://github.com/rolfe099-sketch/Before-You-Agree/issues?q=is%3Aissue+is%3Aopen+label%3A%22policy+review%22), select **Review proposed wording**. Check the full file on GitHub, including unchanged fields. If it all matches, choose **Review changes → Approve** and describe the section, language and region you checked. Otherwise leave a comment on the issue or PR. If a bundled link leads to a closed task, check the live directory for updates.
+3. For other contributions, choose **Suggest correction**, **Translate** or **Contribute a finding**. Preview your draft and remove personal information, private URLs, screenshots, correspondence and account details. Copy it and open GitHub. The link includes the title. Paste the body, review it and post it yourself.
 4. To help regularly, choose **Adopt this service**. Describe the documents and languages you can check. Maintainers confirm scope and permission to display your handle before adding it. Volunteers can request removal at any time. Adoption gives no merge or approval rights.
 
-GitHub posts identify your account. Directory credit is a separate choice. Contributors can decline public directory credit by leaving `credit` empty. Never post a private document. [Report security concerns privately](../SECURITY.md).
+GitHub posts and the public approval register identify reviewers. Directory credit is a separate choice. Include **Credit me** in your approving review to appear in the directory after promotion. Authors can leave `credit` empty. To remove a directory credit, contact support@eriksenlabs.com. Never post a private document. [Report security concerns privately](../SECURITY.md).
 
 ## Submit a pull request
 
@@ -22,6 +22,10 @@ Use the directory's **New finding** form to generate JSON. Fork this repository,
 - New findings enter the queue. If you edit an approved record, remove its old entry from [reviews.json](reviews.json) in the same change. The build rejects a mismatched digest.
 
 ## Review and promotion
+
+For a pending finding, add its filename stem and numeric GitHub `pr` and `issue` IDs to [tasks.json](tasks.json). Each PR should contain one meaningful revision. Keep its issue open until the outcome is recorded. These links confer no approval. Remove the task when it closes or when recording approval. If the draft changes, ask for another review of the final revision. Link the result on the issue and refresh Pages. Existing extension installs have an offline snapshot.
+
+Set `showCredit` to `true` on a review only with the reviewer’s explicit opt-in. Omit it by default. Removing this field removes the additional directory credit without altering the finding.
 
 A maintainer checks the public link, exact quote, nearby exceptions, dates, author, permission to show credit, effect, region and action. A second person who did not author the finding must leave an approving GitHub pull request review of the exact text. Check the identities against the PR history and verify the link is an approval on the relevant revision. An issue comment, adoption, another username alone or passing CI cannot establish an independent review.
 

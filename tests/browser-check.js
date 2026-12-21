@@ -48,6 +48,10 @@ async function run() {
   await load('community/index.html#netflix')
   assert(get('profile').querySelector('h1')?.textContent==='Netflix','bundled service page')
   assert(get('stats').hidden && get('profile').querySelector('blockquote'),'offline directory')
+  const directory=frame.contentWindow.DirectoryData.services
+  const netflix=directory.find(s=>s.id==='netflix')
+  const task=netflix.findings.find(f=>f.task)?.task
+  if(task) assert(get('profile').querySelector('.task a[href$="/pull/'+task.pr+'/files"]'),'local review link')
   await load('reader.html#settings')
   await until(()=>get('community-prefs')?.querySelector('select'),'community settings')
   assert(!get('community-inline').checked,'on-page preferences must start off')
@@ -68,6 +72,11 @@ async function run() {
   const card=()=>frame.contentWindow.communityCard(sample,true)
   await api.storage.local.set({communityPrefs:{renewal:'warn',region:'NO',inline:true}})
   assert(!(await card()).childElementCount,'unreviewed finding on card')
+  sample.findings[0].task={issue:2,pr:1}
+  assert(!(await card()).childElementCount,'review task revealed a draft')
+  const invitation=await frame.contentWindow.communityCard(sample,false)
+  assert(invitation.textContent.includes('No coding required') && !invitation.textContent.includes(sample.findings[0].summary),'popup invitation')
+  delete sample.findings[0].task
   sample.findings[0].review={reviewer:'fixture'}
   const reviewed=await card()
   assert(reviewed.textContent.includes('Matches a warning') &&

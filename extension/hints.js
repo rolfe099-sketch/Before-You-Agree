@@ -164,7 +164,7 @@
       }
     }
     const service=Coverage.service(page.site)
-    const directory=button(service ? byaText('communityService',service.name) : byaText('communityExplore'),
+    const directory=button(service ? byaText(Coverage.needsReviewer(service)?'communityReviewTask':'communityService',service.name) : byaText('communityExplore'),
       ()=>api.runtime.sendMessage({directory:service?.id || ''}).catch(()=>{}))
     body.append(node('hr',''),directory)
     if(service) communityCard(service,true).then(block=>{

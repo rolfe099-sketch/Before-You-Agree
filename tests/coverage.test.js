@@ -7,6 +7,14 @@ const f={topic:'billing',effect:'renewal',captured,review:{reviewer:'other'},reg
 const service={host:'example.org',findings:[f]}
 globalThis.DirectoryData={services:[service]}
 
+test('only pending tasks invite review and the invitation cannot enable a finding',()=>{
+  const pending={...f,review:null,task:{issue:2,pr:1}}
+  assert.equal(Coverage.needsReviewer({findings:[pending]}),true)
+  for(const findings of [[],[f],[{...pending,task:null}],[{...pending,review:f.review}]])
+    assert.equal(Coverage.needsReviewer({findings}),false)
+  assert.deepEqual(Coverage.relevant({findings:[pending]},'NO'),[])
+})
+
 test('match an exact host or www and avoid suffix, lookalike and tenant matches',()=>{
   assert.equal(Coverage.service('www.example.org'),service)
   assert.equal(Coverage.service('example.org'),service)

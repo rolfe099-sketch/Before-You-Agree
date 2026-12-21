@@ -43,7 +43,7 @@ async function run() {
   $('site').textContent = page.site
   const service=Coverage.service(page.site)
   if(service) {
-    explore.textContent=byaText('communityService',service.name)
+    explore.textContent=byaText(Coverage.needsReviewer(service)?'communityReviewTask':'communityService',service.name)
     explore.onclick=()=>api.tabs.create({url:api.runtime.getURL('community/index.html')+'#'+service.id})
     $('coverage').prepend(await communityCard(service,false))
   }

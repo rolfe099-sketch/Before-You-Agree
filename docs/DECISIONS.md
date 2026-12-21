@@ -1,5 +1,11 @@
 # Decision log
 
+## 2026-12-21 · Independent policy reviews
+
+Pair each candidate with a focused issue and a one-file PR. Start with Netflix, Discord, Spotify, Microsoft, Dropbox and FINN (#18–#29). An issue can collect corrections. Approval still requires an independent reviewer on the exact revision and a maintainer check. See [review and promotion](../community/README.md#review-and-promotion).
+
+Use the existing extension directory button for a voluntary invitation. The bundled directory contains only fixed repository links for each task. No automatic GitHub requests, new permissions or draft alerts. Keep directory recognition opt-in, separate from the public review record.
+
 ## 2026-12-20 · Release candidate checks
 
 **Follow-up.** All six proposed excerpts matched their public source text across the English-language runs. The Microsoft, FINN and Discord retries reached the first three highlights. Spotify’s excerpt was present deeper in the extracted policy. Automated checks cannot establish independent review. The Condelica home and shop URLs also returned HTTP 403. The fictional consent and modal regressions passed, and the live flow remains unverified.

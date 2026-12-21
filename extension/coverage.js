@@ -13,7 +13,7 @@ globalThis.communityCard = async (service,inline)=>{
   const priorities=inline ? [] : (await api.storage.local.get('priorities')).priorities||[]
   const findings=Coverage.relevant(service,prefs.region,priorities)
   if(!findings.length) {
-    if(!inline) block.append(node('p',byaText('communityMissing')))
+    if(!inline) block.append(node('p',byaText(Coverage.needsReviewer(service)?'communityReviewHelp':'communityMissing')))
     return block
   }
   block.append(node('small',byaText('communityReviewed')))

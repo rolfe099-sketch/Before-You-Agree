@@ -22,6 +22,11 @@ h2{font-size:20px;font-weight:600;margin:0}p{color:#415572;margin:8px 0 18px}
 .eyebrow{font-size:13px;color:#215da8;font-weight:600}
 .panel,.table,dialog{background:white;border:1px solid #cfd7e1;border-radius:5px}
 .panel,dialog{padding:24px}
+.task{border-block:1px solid #dce3ec;margin:20px 0;padding:16px 0}
+.task h3,.task p:last-child{margin:0}
+.task p{margin:6px 0 12px}
+.task .actions{gap:8px 24px;margin:12px 0}
+.task p:last-child{margin-top:6px}
 button,select,input,textarea{font-size:15px;border-radius:4px;padding:8px 13px}
 #metrics{display:flex;gap:20px;border-bottom:1px solid #ccd6e0;flex-wrap:wrap}
 button.filter{color:#44576c;background:transparent;padding:10px 2px;border:0;border-bottom:3px solid transparent;border-radius:0}
