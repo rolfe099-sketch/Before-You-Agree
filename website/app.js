@@ -79,7 +79,9 @@ function renderService(s) {
   panel.append(back,node('h1',s.name),node('p',s.host+' · '+s.category))
   if(!Coverage.needsReviewer(s)) panel.append(actions)
   if(!s.findings.length) panel.append(node('p','No findings yet. Help by citing one short passage from a public policy.','panel'))
-  for(const f of s.findings) {
+  for(const item of s.findings) {
+    const review=!bundled && item.task && !item.review && globalThis.ReviewLinks?.[item.key]
+    const f=review ? {...item,...review.proposal} : item
     const section=node('article',null,'panel')
     const state=Coverage.state(f)
     const line=node('div',null,'actions')
@@ -91,7 +93,13 @@ function renderService(s) {
     section.append(node('h2',f.summary),node('p',f.action),
       node('blockquote',f.quote),node('p','Captured '+f.captured+' · '+f.language.toUpperCase()+' · Region '+f.region+' · Version '+(f.version||'unknown'),'muted'))
     const links=node('div',null,'actions')
-    if(f.task && !f.review) {
+    if(review) {
+      const task=node('section',null,'task')
+      const start=node('a','Check this proposed wording →')
+      start.href=review.path
+      task.append(start,node('p','Read the source and tell us if the explanation misses anything. No coding required.'))
+      section.append(task)
+    } else if(f.task && !f.review) {
       const task=node('section',null,'task')
       task.append(node('h3','Help check this summary'))
       const steps=node('div',null,'actions')

@@ -52,12 +52,9 @@ def run():
             page.wait_for_load_state('load')
             assert not errors, errors
             page.locator('blockquote').first.wait_for()
-            for task in page.locator('.task').all():
-                assert task.locator('a').count() == 3
-                assert task.locator('a[rel~="noreferrer"][target="_blank"]').count() == 3
-                assert task.locator('a[href*="/pull/"][href$="/files"]').count() == 1
-                assert task.locator('a[href*="/issues/"]').count() == 1
-                assert page.evaluate('document.body.scrollWidth<=innerWidth')
+            assert page.evaluate('document.body.scrollWidth<=innerWidth')
+            if page.evaluate("!!ReviewLinks['netflix-billing']"):
+                assert page.locator('.task a[href="review/netflix-billing/"]').count()==1
             page.screenshot(path=ROOT/f'build/task-{width}.png',full_page=True)
             page.get_by_text('Suggest correction').first.click()
             page.fill('[name=evidence]','Synthetic example for a test')
@@ -106,6 +103,49 @@ def run():
             assert page.evaluate('window.copied') == page.url.split('?')[0]+'#billing'
             page.click('#example')
             page.wait_for_url('**/services/netflix/')
+            expected=page.evaluate('Object.values(ReviewLinks).map(r=>new URL(r.path,document.baseURI).href)')
+            page.click('nav a[href="review/"]')
+            page.wait_for_url('**/pages/review/')
+            page.screenshot(path=ROOT/f'build/queue-{width}.png',full_page=True)
+            choices=page.locator('.choice').evaluate_all('links=>links.map(a=>a.href)')
+            assert sorted(choices)==sorted(expected)
+            if not choices:
+                assert 'No review tasks' in page.inner_text('main') and not errors
+                page.close()
+                continue
+            for url in choices:
+                page.goto(url)
+                assert page.evaluate('document.body.scrollWidth<=innerWidth')
+                assert page.locator('a.primary[href*="#:~:text="]').count()==1
+                assert page.locator('a[href*="/pull/"][href$="/files"]').count()==1
+                assert page.locator('a[href*="/issues/"]').count()==1
+                assert page.locator('a[href^="mailto:support@"]').count()==1
+                assert page.locator('a[target="_blank"]:not([rel~="noreferrer"])').count()==0
+                assert page.locator('main').get_attribute('data-key')==url.rstrip('/').split('/')[-1]
+            page.goto(choices[0]+'?private=test#demo')
+            pr=page.locator('main').get_attribute('data-pr')
+            page.screenshot(path=ROOT/f'build/review-{width}.png',full_page=True)
+            page.evaluate("""Object.defineProperty(navigator, 'clipboard', {
+                configurable:true, value:{writeText:async value=>{window.copied=value}}
+            })""")
+            page.click('#share')
+            assert page.evaluate('window.copied')==choices[0]
+            page.click('#draft summary')
+            page.click('#copy')
+            assert page.evaluate('document.activeElement.id')=='section'
+            page.fill('#section','Sharing')
+            page.fill('#scope','English')
+            page.fill('#observation','Synthetic test only.')
+            page.click('#copy')
+            note=page.evaluate('window.copied')
+            assert 'Synthetic test only.' in note and 'PR #'+pr+' ' in note and 'approve' not in note.lower()
+            assert 'Synthetic' not in page.url and 'Synthetic' not in page.evaluate('[...document.links].map(a=>a.href).join()')
+            assert page.evaluate('!localStorage.length && !sessionStorage.length && document.body.scrollWidth<=innerWidth')
+            page.evaluate("Object.defineProperty(navigator,'clipboard',{value:undefined})")
+            page.click('#copy')
+            assert page.input_value('#manual')==note
+            page.fill('#observation','Revised')
+            assert not page.is_visible('#manual') and not page.input_value('#manual')
             assert not errors, errors
             print('PASS directory',width)
             page.close()

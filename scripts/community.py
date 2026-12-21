@@ -1,7 +1,8 @@
 """Validate public records and compile a static site and an offline directory."""
 from datetime import date
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
+from string import Template
 from hashlib import sha256
 import argparse
 import html
@@ -110,6 +111,47 @@ def assets():
 
 
 PAGES = 'https://rolfe099-sketch.github.io/Before-You-Agree/'
+REPO = 'https://github.com/rolfe099-sketch/Before-You-Agree'
+
+
+def review_pages(out, services, snapshots):
+    """Render proposed revisions only on Pages. Never merge them into the catalog."""
+    folder = out/'review'
+    folder.mkdir(exist_ok=True)
+    for name in ['review.js', 'review.css']:
+        (folder/name).write_bytes((ROOT/'website'/name).read_bytes())
+    template = Template((ROOT/'website/review.html').read_text(encoding='utf8'))
+    links, entries = {}, []
+    for s in services:
+        for f in s['findings']:
+            key, task = f['key'], f['task']
+            if key not in snapshots or not task or f['review']:
+                continue
+            snap = snapshots[key]
+            head, proposal = snap['head'], snap['proposal']
+            require(re.fullmatch('[0-9a-f]{40}',head) and snap['pr']==task['pr'], 'Check review revision')
+            validate(proposal,s)
+            require(all(proposal[k]==f[k] for k in ('url','kind','language','region','topic')),
+                    'Review scope differs from directory')
+            path = 'review/'+key+'/'
+            links[key] = dict(path=path,proposal=proposal)
+            pull = REPO+'/pull/'+str(task['pr'])
+            values = dict(proposal, **task, name=s['name'], question=snap['question'], check=snap['check'],
+                          key=key, head=head[:8], pull=pull, feedback=REPO+'/issues/'+str(task['issue']),
+                          record=REPO+'/blob/'+head+'/community/findings/'+key+'.json',
+                          source=proposal['url']+'#:~:text='+quote(proposal['quote'],safe='').replace('-','%2D'),
+                          versionLabel=proposal['version'] or 'Unknown', languageLabel=proposal['language'].upper())
+            page = template.substitute({k:html.escape(str(v)) for k,v in values.items()})
+            (out/path).mkdir(exist_ok=True)
+            (out/path/'index.html').write_text(page,encoding='utf8',newline='\n')
+            entries.append('<a class="choice" href="../'+path+'"><b>'+html.escape(s['name'])+
+                           '</b><span>'+html.escape(snap['question'])+'</span><span aria-hidden="true">→</span></a>')
+    content = (ROOT/'website/reviews.html').read_text(encoding='utf8')
+    listing = ''.join(entries) or '<p>No review tasks available right now.</p>'
+    (folder/'index.html').write_text(content.replace('<!-- tasks -->',listing),encoding='utf8',newline='\n')
+    (out/'review-links.js').write_text('globalThis.ReviewLinks = '+json.dumps(links,sort_keys=True)+'\n',
+                                      encoding='utf8',newline='\n')
+    return ['review/']+[item['path'] for item in links.values()]
 
 
 def demo(out):
@@ -133,7 +175,9 @@ def site(out, preview=False):
     files = assets()
     files['activity.js'] = (ROOT/'website/activity.js').read_bytes()
     page = files['index.html'].decode().replace('</head>', '<script defer src="activity.js"></script></head>')
-    page = page.replace('<nav>', '<nav><a href="demo/">Try it</a>')
+    page = page.replace('<nav>', '<nav><a href="demo/">Try it</a><a href="review/">Review a clause</a>')
+    page = page.replace('<script defer src="app.js">','<script defer src="review-links.js"></script><script defer src="app.js">')
+    page = page.replace('Choose “Needs review” to check one public clause.', '<a href="review/">Help check one public clause →</a>')
     if preview:
         # Issue forms only exist once merged into the default branch.
         page = page.replace('id="issue"', 'id="issue" data-path="/discussions/new?category=ideas&amp;title="')
@@ -144,7 +188,9 @@ def site(out, preview=False):
         (out/name).write_bytes(data)
     (out/'.nojekyll').touch()
     paths = ['', 'demo/']
-    for s in catalog()['services']:
+    services = catalog()['services']
+    paths.extend(review_pages(out, services, read(ROOT/'website/reviews.json')))
+    for s in services:
         paths.append('services/'+s['id']+'/')
         dest = out/'services'/s['id']
         dest.mkdir(parents=True,exist_ok=True)

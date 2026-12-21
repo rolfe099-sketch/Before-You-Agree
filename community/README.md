@@ -4,6 +4,8 @@
 
 ## Help without writing code
 
+[Pick one question](https://rolfe099-sketch.github.io/Before-You-Agree/review/). You can report a missing exception by email without a GitHub account. The page keeps your draft in the tab until you copy and send it yourself. A comment or email can lead to a correction. Only a verified independent GitHub review can enable a finding.
+
 1. Choose a service marked **Needs review**. Open its public source in a signed-out window. Check the excerpt and the paragraphs around it. Watch for plan, age, location and cancellation exceptions.
 2. For an [open review task](https://github.com/rolfe099-sketch/Before-You-Agree/issues?q=is%3Aissue+is%3Aopen+label%3A%22policy+review%22), select **Review proposed wording**. Check the full file on GitHub, including unchanged fields. If it all matches, choose **Review changes → Approve** and describe the section, language and region you checked. Otherwise leave a comment on the issue or PR. If a bundled link leads to a closed task, check the live directory for updates.
 3. For other contributions, choose **Suggest correction**, **Translate** or **Contribute a finding**. Preview your draft and remove personal information, private URLs, screenshots, correspondence and account details. Copy it and open GitHub. The link includes the title. Paste the body, review it and post it yourself.
@@ -40,6 +42,17 @@ The validator checks the shape, names, dates, link format and content digest off
 After 90 days from capture the finding becomes **Recheck due**. A new check requires a fresh capture and review. The extension suppresses unreviewed, expired and future-dated records. A country-specific finding requires a matching country selection. An unspecified region is shown as such. An alert requires a matching explicit effect. On-page preferences start off. A service with one reviewed clause has no guarantee of wider coverage.
 
 ## Build and publish
+
+The review pages use proposed records in [reviews.json](../website/reviews.json) under `website`. The extension's [approval register](reviews.json) under `community` is separate. For a new review page, use the task key, PR number, full head commit ID, one question, guidance on what to check and the JSON record at that revision. When a PR changes, recheck the question and replace the snapshot. Remove the snapshot with the task when closing it.
+
+Before publishing, fetch current public PR heads, then compare the full records. This checks the text on the site against GitHub. It cannot verify the source or count as an approval.
+
+```sh
+git fetch --no-tags origin 'refs/pull/*/head:refs/remotes/origin/review-pages/*'
+python scripts/check_review_pages.py
+```
+
+Build from a fresh checkout so retired pages are absent. Confirm that every linked PR is still open and the public source is appropriate. Check the generated links and review pages with `python tests/directory.py` after compiling the site.
 
 The [no-install comparison demo](https://rolfe099-sketch.github.io/Before-You-Agree/demo/) is generated under `build/pages/demo/`. It uses the extension’s comparison code and English messages with three fictional examples. Test the retention, billing and AI cases and the copy button with `python tests/directory.py`. Capture the default example at 1200 × 590 in Chromium to refresh `website/demo/preview.png` if the presentation changes. The extension packages exclude this site-only demo.
 

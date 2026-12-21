@@ -3,10 +3,37 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.community import ROOT, SOURCE, assets, catalog, fingerprint, read, site, validate
+from scripts.community import ROOT, SOURCE, assets, catalog, fingerprint, read, review_pages, site, validate
 
 
 class DirectoryTest(unittest.TestCase):
+    def test_public_proposals_do_not_replace_packaged_findings(self):
+        from html import unescape
+        snapshots=read(ROOT/'website/reviews.json')
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            site(root)
+            offline=assets()
+            self.assertNotIn('review-links.js',offline)
+            self.assertNotIn(b'review-links.js',offline['index.html'])
+            self.assertEqual(offline['catalog.js'],(root/'catalog.js').read_bytes())
+            tasks=read(SOURCE/'tasks.json')
+            for key in snapshots.keys() & tasks.keys():
+                record=snapshots[key]
+                page=unescape((root/'review'/key/'index.html').read_text(encoding='utf8'))
+                for field in ['quote','summary','action','url']:
+                    self.assertIn(record['proposal'][field],page)
+                self.assertIn('/blob/'+record['head']+'/community/findings/'+key+'.json',page)
+                self.assertIn('/issues/'+str(tasks[key]['issue']),page)
+                self.assertIn('/pull/'+str(tasks[key]['pr'])+'/files',page)
+            key=next(iter(tasks.keys() & snapshots.keys()),None)
+            if key is None:
+                return
+            snap=snapshots[key]
+            for error in [dict(head='bad'),dict(pr=0),dict(proposal=dict(snap['proposal'],url='https://example.com/'))]:
+                with self.assertRaises(ValueError):
+                    review_pages(root,catalog()['services'],{key:dict(snap,**error)})
+
     def test_site_and_offline_assets(self):
         local = assets()
         self.assertNotIn('activity.js', local)

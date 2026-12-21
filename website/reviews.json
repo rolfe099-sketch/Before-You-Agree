@@ -1,0 +1,128 @@
+{
+  "netflix-billing": {
+    "pr": 18,
+    "head": "f49f095a059f97b68a52dcddbce0c577b1cc6c6e",
+    "question": "When must you cancel to avoid another Netflix charge?",
+    "check": "Read the cancellation paragraph and the rules for third-party billing. Would the advice work for someone who pays through another company?",
+    "proposal": {
+      "service": "netflix",
+      "kind": "terms",
+      "topic": "billing",
+      "effect": "renewal",
+      "url": "https://help.netflix.com/legal/termsofuse",
+      "language": "en",
+      "region": "Unspecified",
+      "captured": "2026-12-17",
+      "version": "",
+      "quote": "Unless you cancel your subscription before your billing date, you authorize us to charge the subscription fee for the next billing cycle",
+      "summary": "Unless you cancel before your billing date, you authorize Netflix to charge you for the next billing cycle.",
+      "action": "Check your billing date. If another company bills you, you may need to cancel through that company.",
+      "credit": ""
+    }
+  },
+  "discord-sharing": {
+    "pr": 20,
+    "head": "9c0ba5dce390faa66d8856b55e05a4da6df4e125",
+    "question": "Does Discord’s promise about sales rule out sharing?",
+    "check": "Look for the paragraph about selling personal information. Read who can still receive it. Does our wording preserve that distinction?",
+    "proposal": {
+      "service": "discord",
+      "kind": "privacy",
+      "topic": "sharing",
+      "effect": "",
+      "url": "https://discord.com/privacy",
+      "language": "en",
+      "region": "Unspecified",
+      "captured": "2026-12-17",
+      "version": "",
+      "quote": "We don’t sell your personal information.",
+      "summary": "Discord says it does not sell your personal information. That statement covers sales only.",
+      "action": "Read the sharing section to see when Discord may share information and with whom.",
+      "credit": ""
+    }
+  },
+  "spotify-retention": {
+    "pr": 22,
+    "head": "1b8149ee92ada1788a333f228276efb2aed6a4ff",
+    "question": "Does Spotify have one deadline for deleting your data?",
+    "check": "Check section 6. Compare a data type with a fixed retention period to one kept for another purpose. Which exceptions matter?",
+    "proposal": {
+      "service": "spotify",
+      "kind": "privacy",
+      "topic": "retention",
+      "effect": "",
+      "url": "https://www.spotify.com/us/legal/privacy-policy/",
+      "language": "en",
+      "region": "US",
+      "captured": "2026-12-17",
+      "version": "",
+      "quote": "We keep your personal data only as long as necessary to provide you with the Spotify Service and for Spotify’s legitimate and essential business purposes",
+      "summary": "How long Spotify keeps personal data depends on the type of data and why it is needed. Some data has a set expiry period.",
+      "action": "Find your data type in section 6 and check which exceptions could extend the retention period.",
+      "credit": ""
+    }
+  },
+  "microsoft-ads": {
+    "pr": 24,
+    "head": "7ee43d735d623f6b1e0d47ac07fda0635b651b9b",
+    "question": "What does Microsoft say its cookies do?",
+    "check": "Check the paragraph about personalized ads. Does it establish what is active in a particular browser, or only what Microsoft uses cookies for?",
+    "proposal": {
+      "service": "microsoft",
+      "kind": "privacy",
+      "topic": "ads",
+      "effect": "ads",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "language": "en",
+      "region": "US",
+      "captured": "2026-12-17",
+      "version": "",
+      "quote": "We use cookies to store your preferences and settings, help with sign-in, provide personalized ads, and analyze site operations.",
+      "summary": "Microsoft says it uses cookies for personalized ads, among other purposes. This passage does not tell you which cookies are active.",
+      "action": "Check the advertising and cookie controls for the Microsoft service you use.",
+      "credit": ""
+    }
+  },
+  "dropbox-billing": {
+    "pr": 26,
+    "head": "12bea1e3cc03b53960d683bddc4e19f3096b716b",
+    "question": "When does Dropbox start charging for a paid account?",
+    "check": "Read the paid accounts section. Check when the first charge happens, what renews and when billing stops.",
+    "proposal": {
+      "service": "dropbox",
+      "kind": "terms",
+      "topic": "billing",
+      "effect": "renewal",
+      "url": "https://www.dropbox.com/terms",
+      "language": "en",
+      "region": "Unspecified",
+      "captured": "2026-12-17",
+      "version": "",
+      "quote": "We’ll automatically bill you from the date you convert to a Paid Account and on each periodic renewal until cancellation.",
+      "summary": "Dropbox bills you automatically when you switch to a paid account and at each renewal until you cancel.",
+      "action": "Check how often your plan renews and read the cancellation and refund terms before upgrading.",
+      "credit": ""
+    }
+  },
+  "finn-rights": {
+    "pr": 28,
+    "head": "688b496495d99c24925a4d4f57439ddff8af300a",
+    "question": "What rights does FINN keep after you delete a listing?",
+    "check": "Read section 5 in Norwegian, including the paragraph before the excerpt. Which uses of your text and photos does it cover?",
+    "proposal": {
+      "service": "finn",
+      "kind": "terms",
+      "topic": "rights",
+      "effect": "reuse",
+      "url": "https://www.finn.no/vilkar/brukervilkar-finn",
+      "language": "nb",
+      "region": "NO",
+      "captured": "2026-12-17",
+      "version": "",
+      "quote": "FINN beholder disse rettighetene selv etter at en annonse er slettet.",
+      "summary": "FINN says it keeps the rights to use listing content, including for marketing, even after you delete the listing.",
+      "action": "Before posting, read section 5 to see how FINN may use your text and photos.",
+      "credit": ""
+    }
+  }
+}
