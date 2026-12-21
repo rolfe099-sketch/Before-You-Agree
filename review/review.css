@@ -1,0 +1,46 @@
+.wrap{width:min(940px,92%)}
+main{overflow-wrap:anywhere}
+.crumb,.meta,.detail{font-size:15px}
+.crumb{display:flex;align-items:center;gap:10px;margin:24px 0}
+.crumb button{margin-left:auto}
+.line{justify-content:flex-start;gap:16px;font-size:16px;margin:0 0 8px}
+.pair,.routes{display:grid;grid-template-columns:1fr 1fr}
+.pair{padding:0;margin:22px 0 28px}
+.pair section{padding:22px 26px}
+.pair section+section{border-left:1px solid #dae2ee}
+.pair h2,h3{font-size:17px;font-weight:650;margin:0}
+.pair h2{color:#38577b}
+.claim{font-size:21px;font-weight:550;line-height:1.35;color:#152c49;margin:12px 0}
+blockquote{margin:12px 0 16px;padding:8px 14px}
+.primary{display:inline-block;padding:9px 14px;color:white;background:#1253af;border-radius:4px;font-size:16px}
+.primary:hover{background:#103e8b}
+.pair .muted{margin:12px 0 0}
+.report>p{margin:6px 0 12px}
+.meta{color:#4e637f}
+.local{background:white;border-radius:5px;border:1px solid #cfd7e1;margin:18px 0}
+summary{padding:13px 18px;color:#154e97;font-weight:600;cursor:pointer}
+.local[open]{padding:0 18px 18px}
+.local[open] summary{margin:0 -18px}
+.fields label{flex:1 1 215px;margin:0 0 12px}
+.routes{gap:36px;margin:22px 0;font-size:16px}
+.routes p{margin:6px 0 10px}
+footer{border-top:1px solid #cfd7e1;margin:26px 0;padding-top:18px;font-size:15px}
+.list{max-width:800px;padding-top:46px}
+.list .table{margin:24px 0 32px}
+.choice{display:grid;grid-template-columns:125px 1fr 24px;gap:8px;padding:17px 22px;align-items:center}
+.choice+.choice{border-top:1px solid #dee4eb}
+.choice:hover,.choice:focus-visible{background:#edf4ff}
+.choice b{color:#203854;font-weight:600}
+.choice:focus-visible{outline-offset:-3px}
+@media(max-width:700px){
+  .pair,.routes{grid-template-columns:1fr}
+  .pair section{padding:16px}
+  .pair section+section{border:0;border-top:1px solid #dae2ee}
+  .claim{font-size:19px}
+  h1{font-size:26px}
+  .crumb{margin:16px 0}
+  .routes{gap:20px}
+  .choice{grid-template-columns:1fr 16px;padding:14px 16px;gap:4px}
+  .choice b{grid-column:1/-1}
+  .list{padding-top:28px}
+}
